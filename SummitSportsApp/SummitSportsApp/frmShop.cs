@@ -29,6 +29,8 @@ namespace SummitSportsApp
             clsSQL.GetCustomerInventory(dgvItems, clbCategories, this);
             frmCart.InventoryIDs.Clear();
             frmCart.Quantities.Clear();
+            frmPOSCart.InventoryIDs.Clear();
+            frmPOSCart.Quantities.Clear();
         }
 
         public frmShop(frmLogon parentForm, bool guest)
@@ -41,6 +43,8 @@ namespace SummitSportsApp
             lblGuest.Visible = true;
             frmCart.InventoryIDs.Clear();
             frmCart.Quantities.Clear();
+            frmPOSCart.InventoryIDs.Clear();
+            frmPOSCart.Quantities.Clear();
         }
 
         private void frmShop_Load(object sender, EventArgs e)
@@ -86,7 +90,7 @@ namespace SummitSportsApp
             dgvItems.ClearSelection();
         }
 
-        private void btnSearch_Click(object sender, EventArgs e)
+        private void tbxSearch_KeyUp(object sender, KeyEventArgs e)
         {
             string fullFilter;
             // dgvItems.ClearSelection();
@@ -146,10 +150,17 @@ namespace SummitSportsApp
                         cbxQuantity.SelectedIndex = 0;
                         btnAdd.Enabled = true;
                     }
-                    using (MemoryStream ms = new MemoryStream((byte[])row["ItemImage"]))
+                    if (row["ItemImage"] != DBNull.Value)
                     {
-                        Image image = Image.FromStream(ms);
-                        pbxItem.Image = image;
+                        using (MemoryStream ms = new MemoryStream((byte[])row["ItemImage"]))
+                        {
+                            Image image = Image.FromStream(ms);
+                            pbxItem.Image = image;
+                        }
+                    }
+                    else
+                    {
+                        pbxItem.Image = Resources.iconNormal;
                     }
                 }
                 if (frmCart.InventoryIDs.Count < 1)
@@ -251,7 +262,12 @@ namespace SummitSportsApp
                 }
             }
 
-            lblCartItems.Text = frmCart.InventoryIDs.Count.ToString();
+            int cartItems = 0;
+            for (int i = 0; i < frmCart.Quantities.Count; i++)
+            {
+                cartItems += frmCart.Quantities[i];
+            }
+            lblCartItems.Text = cartItems.ToString();
 
             btnRemove.Enabled = true;
             btnCart.Enabled = true;
@@ -297,7 +313,12 @@ namespace SummitSportsApp
             }
             else
             {
-                lblCartItems.Text = frmCart.InventoryIDs.Count.ToString();
+                int cartItems = 0;
+                for (int i = 0; i < frmCart.Quantities.Count; i++)
+                {
+                    cartItems += frmCart.Quantities[i];
+                }
+                lblCartItems.Text = cartItems.ToString();
             }
         }
 
@@ -317,7 +338,12 @@ namespace SummitSportsApp
             }
             else
             {
-                lblCartItems.Text = frmCart.InventoryIDs.Count.ToString();
+                int cartItems = 0;
+                for (int i = 0; i < frmCart.Quantities.Count; i++)
+                {
+                    cartItems += frmCart.Quantities[i];
+                }
+                lblCartItems.Text = cartItems.ToString();
             }
         }
 
@@ -332,5 +358,6 @@ namespace SummitSportsApp
         {
             Help.ShowHelp(this, hlpHelp.HelpNamespace, HelpNavigator.Topic, "Topic4_Shop.htm");
         }
+
     }
 }

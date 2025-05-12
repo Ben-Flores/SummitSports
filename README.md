@@ -90,7 +90,7 @@ removing this dependency and making Summit Stash a completely self-contained app
 - [Project Proposal](https://drive.google.com/file/d/1utJegFIySdBUF6f2GmcHxY4Y3QpMuwuE/view?usp=drive_link)
 - [Logon View](https://drive.google.com/file/d/1qFJURytfA_JeA3xAkaZmNX_Bl7R7FxZ7/view?usp=drive_link)
 - [Customer View](https://drive.google.com/file/d/1F8mdR-HIVLd5HmDEeX7ytd4ST9r6nNAD/view?usp=drive_link)
-- Manager View [Must Update with URL at each Pull Request approval]
+- [Manager View](https://drive.google.com/file/d/1MT1gTUZ4ixIH9oU0wmJVJ1ry8Amvo5bJ/view?usp=drive_link)
 - Video Resume [Must Update with URL at each Pull Request approval]
 - Final Client Demonstration Video [Must Update with URL at each Pull Request approval]
 - URL for any other specific videos for this product [Must Update with URL at each Pull Request approval, if applicable]

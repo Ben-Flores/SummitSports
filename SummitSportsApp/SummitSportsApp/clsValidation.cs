@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data.SqlClient;
+using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Media;
@@ -7,6 +9,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using System.Xml.Linq;
 
 namespace SummitSportsApp
 {
@@ -44,6 +47,7 @@ namespace SummitSportsApp
         public static bool ValidatePersonalInfo(TextBox fName, TextBox lName, TextBox addy, TextBox city, TextBox state, TextBox zip, TextBox email, TextBox phone1, TextBox phone2, Label lblError)
         {
             errorLabel = lblError;
+            lblError.Text = "";
             // Trim all textboxes
             fName.Text = fName.Text.Trim();
             lName.Text = lName.Text.Trim();
@@ -476,6 +480,8 @@ namespace SummitSportsApp
         }
         #endregion
 
+
+
         #region frmCheckout
 
         public static void ValidateCard(KeyPressEventArgs e)
@@ -639,9 +645,119 @@ namespace SummitSportsApp
                 }
                 catch (Exception ex)
                 {
+                    Debug.WriteLine(ex.Message);
                     errorLabel.Text = "Card Expiration Date Invalid. Please enter a valid card.";
                     return false;
                 }
+            }
+        }
+
+        #endregion
+
+
+
+        #region frmInventory
+
+        public static void ValidatePrice(KeyPressEventArgs e)
+        {
+            if (char.IsDigit(e.KeyChar) || char.IsControl(e.KeyChar) || e.KeyChar == 46)
+            {
+                e.Handled = false;
+            }
+            else
+            {
+                e.Handled = true;
+                SystemSounds.Beep.Play();
+            }
+        }
+
+        public static void ValidateCost(KeyPressEventArgs e)
+        {
+            if (char.IsDigit(e.KeyChar) || char.IsControl(e.KeyChar) || e.KeyChar == 46)
+            {
+                e.Handled = false;
+            }
+            else
+            {
+                e.Handled = true;
+                SystemSounds.Beep.Play();
+            }
+        }
+
+        public static void ValidateQuantity(KeyPressEventArgs e)
+        {
+            if (char.IsDigit(e.KeyChar) || char.IsControl(e.KeyChar))
+            {
+                e.Handled = false;
+            }
+            else
+            {
+                e.Handled = true;
+                SystemSounds.Beep.Play();
+            }
+        }
+
+        public static void ValidateThreshold(KeyPressEventArgs e)
+        {
+            if (char.IsDigit(e.KeyChar) || char.IsControl(e.KeyChar))
+            {
+                e.Handled = false;
+            }
+            else
+            {
+                e.Handled = true;
+                SystemSounds.Beep.Play();
+            }
+        }
+
+        public static bool ValidateInventoryItem(TextBox name, TextBox description, TextBox price, TextBox cost, TextBox qty, TextBox thr, Label lblError)
+        {
+            lblError.Text = "";
+            if (name.Text.Length == 0)
+            {
+                lblError.Text = "Please enter an item name.";
+                //MessageBox.Show("Please enter your first name.", "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                name.Focus();
+                return false;
+            }
+            else if (description.Text.Length == 0)
+            {
+                lblError.Text = "Please enter an item description.";
+                //MessageBox.Show("Please enter your first name.", "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                description.Focus();
+                return false;
+            }
+            else if (price.Text.Length == 0)
+            {
+                lblError.Text = "Please enter a retail price.";
+                //MessageBox.Show("Please enter your first name.", "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                price.Focus();
+                return false;
+            }
+            else if (cost.Text.Length == 0)
+            {
+                lblError.Text = "Please enter a wholesale cost.";
+                //MessageBox.Show("Please enter your first name.", "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                cost.Focus();
+                return false;
+            }
+            else if (qty.Text.Length == 0)
+            {
+                lblError.Text = "Please enter an item quantity.";
+                //MessageBox.Show("Please enter your first name.", "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                qty.Focus();
+                return false;
+            }
+            else if (thr.Text.Length == 0)
+            {
+                lblError.Text = "Please enter a restock threshold.";
+                //MessageBox.Show("Please enter your first name.", "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                thr.Focus();
+                return false;
+            }
+            else
+            {
+                return true;
             }
         }
 

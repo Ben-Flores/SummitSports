@@ -49,7 +49,6 @@
             this.btnRemove = new System.Windows.Forms.Button();
             this.lblItemName = new System.Windows.Forms.Label();
             this.lblItemDescription = new System.Windows.Forms.Label();
-            this.btnSearch = new System.Windows.Forms.Button();
             this.lblCartItems = new System.Windows.Forms.Label();
             this.lblRetailPriceLabel = new System.Windows.Forms.Label();
             this.lblQuantity = new System.Windows.Forms.Label();
@@ -120,7 +119,7 @@
             this.itemName.MinimumWidth = 6;
             this.itemName.Name = "itemName";
             this.itemName.ReadOnly = true;
-            this.itemName.Width = 125;
+            this.itemName.Width = 102;
             // 
             // retailPrice
             // 
@@ -132,7 +131,7 @@
             this.retailPrice.MinimumWidth = 6;
             this.retailPrice.Name = "retailPrice";
             this.retailPrice.ReadOnly = true;
-            this.retailPrice.Width = 116;
+            this.retailPrice.Width = 95;
             // 
             // quantity
             // 
@@ -142,7 +141,7 @@
             this.quantity.MinimumWidth = 6;
             this.quantity.Name = "quantity";
             this.quantity.ReadOnly = true;
-            this.quantity.Width = 103;
+            this.quantity.Width = 84;
             // 
             // categoryName
             // 
@@ -150,7 +149,7 @@
             this.categoryName.MinimumWidth = 6;
             this.categoryName.Name = "categoryName";
             this.categoryName.ReadOnly = true;
-            this.categoryName.Width = 175;
+            this.categoryName.Width = 142;
             // 
             // lblSearch
             // 
@@ -159,7 +158,7 @@
             this.lblSearch.Font = new System.Drawing.Font("Rockwell", 24F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblSearch.Location = new System.Drawing.Point(12, 9);
             this.lblSearch.Name = "lblSearch";
-            this.lblSearch.Size = new System.Drawing.Size(158, 46);
+            this.lblSearch.Size = new System.Drawing.Size(124, 36);
             this.lblSearch.TabIndex = 9;
             this.lblSearch.Text = "Search:";
             // 
@@ -169,8 +168,9 @@
             this.tbxSearch.Font = new System.Drawing.Font("Rockwell", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.tbxSearch.Location = new System.Drawing.Point(12, 48);
             this.tbxSearch.Name = "tbxSearch";
-            this.tbxSearch.Size = new System.Drawing.Size(275, 43);
+            this.tbxSearch.Size = new System.Drawing.Size(275, 36);
             this.tbxSearch.TabIndex = 1;
+            this.tbxSearch.KeyUp += new System.Windows.Forms.KeyEventHandler(this.tbxSearch_KeyUp);
             // 
             // lblSort
             // 
@@ -179,7 +179,7 @@
             this.lblSort.Font = new System.Drawing.Font("Rockwell", 24F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblSort.Location = new System.Drawing.Point(12, 147);
             this.lblSort.Name = "lblSort";
-            this.lblSort.Size = new System.Drawing.Size(348, 46);
+            this.lblSort.Size = new System.Drawing.Size(275, 36);
             this.lblSort.TabIndex = 11;
             this.lblSort.Text = "Sort by Category:";
             // 
@@ -190,7 +190,7 @@
             this.clbCategories.FormattingEnabled = true;
             this.clbCategories.Location = new System.Drawing.Point(12, 186);
             this.clbCategories.Name = "clbCategories";
-            this.clbCategories.Size = new System.Drawing.Size(275, 460);
+            this.clbCategories.Size = new System.Drawing.Size(275, 438);
             this.clbCategories.TabIndex = 2;
             this.clbCategories.SelectedIndexChanged += new System.EventHandler(this.clbCategories_SelectedIndexChanged);
             // 
@@ -261,7 +261,7 @@
             this.lblItemName.Font = new System.Drawing.Font("Rockwell", 18F);
             this.lblItemName.Location = new System.Drawing.Point(318, 365);
             this.lblItemName.Name = "lblItemName";
-            this.lblItemName.Size = new System.Drawing.Size(521, 35);
+            this.lblItemName.Size = new System.Drawing.Size(418, 27);
             this.lblItemName.TabIndex = 20;
             this.lblItemName.Text = "Select an item from the grid above ▲";
             // 
@@ -274,25 +274,13 @@
             this.lblItemDescription.TabIndex = 21;
             this.lblItemDescription.Text = "...and see more details here.";
             // 
-            // btnSearch
-            // 
-            this.btnSearch.Font = new System.Drawing.Font("Rockwell", 16F);
-            this.btnSearch.ForeColor = System.Drawing.Color.Black;
-            this.btnSearch.Location = new System.Drawing.Point(12, 90);
-            this.btnSearch.Name = "btnSearch";
-            this.btnSearch.Size = new System.Drawing.Size(275, 34);
-            this.btnSearch.TabIndex = 1;
-            this.btnSearch.Text = "Search";
-            this.btnSearch.UseVisualStyleBackColor = true;
-            this.btnSearch.Click += new System.EventHandler(this.btnSearch_Click);
-            // 
             // lblCartItems
             // 
             this.lblCartItems.AutoSize = true;
             this.lblCartItems.BackColor = System.Drawing.Color.Transparent;
             this.lblCartItems.Location = new System.Drawing.Point(956, 721);
             this.lblCartItems.Name = "lblCartItems";
-            this.lblCartItems.Size = new System.Drawing.Size(31, 35);
+            this.lblCartItems.Size = new System.Drawing.Size(25, 27);
             this.lblCartItems.TabIndex = 23;
             this.lblCartItems.Text = "0";
             // 
@@ -303,7 +291,7 @@
             this.lblRetailPriceLabel.Font = new System.Drawing.Font("Rockwell", 18F);
             this.lblRetailPriceLabel.Location = new System.Drawing.Point(318, 575);
             this.lblRetailPriceLabel.Name = "lblRetailPriceLabel";
-            this.lblRetailPriceLabel.Size = new System.Drawing.Size(159, 35);
+            this.lblRetailPriceLabel.Size = new System.Drawing.Size(127, 27);
             this.lblRetailPriceLabel.TabIndex = 24;
             this.lblRetailPriceLabel.Text = "Unit Price:";
             // 
@@ -314,7 +302,7 @@
             this.lblQuantity.Font = new System.Drawing.Font("Rockwell", 18F);
             this.lblQuantity.Location = new System.Drawing.Point(318, 617);
             this.lblQuantity.Name = "lblQuantity";
-            this.lblQuantity.Size = new System.Drawing.Size(142, 35);
+            this.lblQuantity.Size = new System.Drawing.Size(114, 27);
             this.lblQuantity.TabIndex = 25;
             this.lblQuantity.Text = "Quantity:";
             // 
@@ -327,7 +315,7 @@
             this.cbxQuantity.Location = new System.Drawing.Point(462, 613);
             this.cbxQuantity.MaxDropDownItems = 10;
             this.cbxQuantity.Name = "cbxQuantity";
-            this.cbxQuantity.Size = new System.Drawing.Size(145, 43);
+            this.cbxQuantity.Size = new System.Drawing.Size(145, 35);
             this.cbxQuantity.TabIndex = 6;
             this.cbxQuantity.SelectedIndexChanged += new System.EventHandler(this.cbxQuantity_SelectedIndexChanged);
             // 
@@ -382,7 +370,7 @@
             this.lblTotalPriceLabel.Font = new System.Drawing.Font("Rockwell", 18F);
             this.lblTotalPriceLabel.Location = new System.Drawing.Point(318, 659);
             this.lblTotalPriceLabel.Name = "lblTotalPriceLabel";
-            this.lblTotalPriceLabel.Size = new System.Drawing.Size(172, 35);
+            this.lblTotalPriceLabel.Size = new System.Drawing.Size(138, 27);
             this.lblTotalPriceLabel.TabIndex = 28;
             this.lblTotalPriceLabel.Text = "Total Price:";
             // 
@@ -393,7 +381,7 @@
             this.lblInCart.Font = new System.Drawing.Font("Rockwell", 18F);
             this.lblInCart.Location = new System.Drawing.Point(681, 594);
             this.lblInCart.Name = "lblInCart";
-            this.lblInCart.Size = new System.Drawing.Size(119, 35);
+            this.lblInCart.Size = new System.Drawing.Size(94, 27);
             this.lblInCart.TabIndex = 30;
             this.lblInCart.Text = "In Cart:";
             // 
@@ -415,7 +403,7 @@
             this.lblGuest.ForeColor = System.Drawing.Color.Crimson;
             this.lblGuest.Location = new System.Drawing.Point(399, 721);
             this.lblGuest.Name = "lblGuest";
-            this.lblGuest.Size = new System.Drawing.Size(451, 35);
+            this.lblGuest.Size = new System.Drawing.Size(362, 27);
             this.lblGuest.TabIndex = 32;
             this.lblGuest.Text = "Please Log In to Purchase Items";
             this.lblGuest.Visible = false;
@@ -424,9 +412,9 @@
             // 
             this.btnReset.Font = new System.Drawing.Font("Rockwell", 16F);
             this.btnReset.ForeColor = System.Drawing.Color.Black;
-            this.btnReset.Location = new System.Drawing.Point(12, 661);
+            this.btnReset.Location = new System.Drawing.Point(12, 630);
             this.btnReset.Name = "btnReset";
-            this.btnReset.Size = new System.Drawing.Size(275, 34);
+            this.btnReset.Size = new System.Drawing.Size(275, 50);
             this.btnReset.TabIndex = 3;
             this.btnReset.Text = "Reset Search";
             this.btnReset.UseVisualStyleBackColor = true;
@@ -453,7 +441,6 @@
             this.Controls.Add(this.lblRetailPriceLabel);
             this.Controls.Add(this.lblCartItems);
             this.Controls.Add(this.pbxCart);
-            this.Controls.Add(this.btnSearch);
             this.Controls.Add(this.lblItemDescription);
             this.Controls.Add(this.lblItemName);
             this.Controls.Add(this.btnRemove);
@@ -500,7 +487,6 @@
         private System.Windows.Forms.Button btnRemove;
         private System.Windows.Forms.Label lblItemName;
         private System.Windows.Forms.Label lblItemDescription;
-        private System.Windows.Forms.Button btnSearch;
         private System.Windows.Forms.PictureBox pbxCart;
         private System.Windows.Forms.Label lblCartItems;
         private System.Windows.Forms.Label lblRetailPriceLabel;

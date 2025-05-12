@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Diagnostics;
 using System.Security.Cryptography.X509Certificates;
+using System.Xml.Linq;
 
 namespace SummitSportsApp
 {
@@ -19,12 +20,18 @@ namespace SummitSportsApp
         private static SqlCommand command;
         private static SqlDataAdapter dataAdapter;
         private static DataTable dataTable;
+        private static DataTable customersTable;
         private const string SCHEMA_NAME = "bfloresFA24.";
 
         public static DataTable DataTable
         {
             get { return dataTable; }
             set { dataTable = value; }
+        }
+        public static DataTable CustomersTable
+        {
+            get { return customersTable; }
+            set { customersTable = value; }
         }
 
         public static bool OpenConnection()
@@ -77,9 +84,9 @@ namespace SummitSportsApp
                 dataAdapter = new SqlDataAdapter();
                 dataTable = new DataTable();
                 if (verifyPass)
-                    command = new SqlCommand("Select LogonName, Password, PositionID, PersonID From " + SCHEMA_NAME + "Logon", connection);
+                    command = new SqlCommand("Select LogonName, Password, PositionID, PersonID From " + SCHEMA_NAME + "Logon Where (AccountDisabled = 0 OR AccountDisabled Is Null) AND (AccountDeleted = 0 OR AccountDeleted Is Null)", connection);
                 else
-                    command = new SqlCommand("Select LogonName From " + SCHEMA_NAME + "Logon", connection);
+                    command = new SqlCommand("Select LogonName From " + SCHEMA_NAME + "Logon Where (AccountDisabled = 0 OR AccountDisabled Is Null) AND (AccountDeleted = 0 OR AccountDeleted Is Null)", connection);
                 dataAdapter.SelectCommand = command;
                 dataAdapter.Fill(dataTable);
 
@@ -220,7 +227,7 @@ namespace SummitSportsApp
             }
         }
 
-        public static void CreateNewUser(NewUser n, frmRegister form)
+        public static void CreateNewUser(NewUser n, int position, frmRegister form)
         {
             try
             {
@@ -278,7 +285,7 @@ namespace SummitSportsApp
                 cmd.Clear();
 
                 cmd.Append("Insert Into " + SCHEMA_NAME + "Logon (PersonID, LogonName, Password, FirstChallengeQuestion, FirstChallengeAnswer, SecondChallengeQuestion, SecondChallengeAnswer, ThirdChallengeQuestion, ThirdChallengeAnswer, PositionID) Values (" +
-                    personID + ", '" + n.user + "', '" + n.pass + "', " + n.question1 + ", '" + n.answer1 + "', " + n.question2 + ", '" + n.answer2 + "', " + n.question3 + ", '" + n.answer3 + "', 1002);");
+                    personID + ", '" + n.user + "', '" + n.pass + "', " + n.question1 + ", '" + n.answer1 + "', " + n.question2 + ", '" + n.answer2 + "', " + n.question3 + ", '" + n.answer3 + "', " + position +");");
 
                 command = new SqlCommand(cmd.ToString(), connection);
                 command.ExecuteNonQuery();
@@ -328,7 +335,7 @@ namespace SummitSportsApp
                 GetCategories(clb);
                 dataAdapter = new SqlDataAdapter();
                 dataTable = new DataTable();
-                command = new SqlCommand("Select InventoryID, ItemName, ItemDescription, i.CategoryID, CategoryName, RetailPrice, Quantity, ItemImage From " + SCHEMA_NAME + "Inventory as i Join " + SCHEMA_NAME + "Categories as c On i.CategoryID = c.CategoryID Order By CategoryID, ItemName;", connection);
+                command = new SqlCommand("Select InventoryID, ItemName, ItemDescription, i.CategoryID, CategoryName, RetailPrice, Quantity, ItemImage From " + SCHEMA_NAME + "Inventory as i Join " + SCHEMA_NAME + "Categories as c On i.CategoryID = c.CategoryID Where Discontinued = 0 OR Discontinued Is Null Order By CategoryID, ItemName;", connection);
                 dataAdapter.SelectCommand = command;
                 dataAdapter.Fill(dataTable);
 
@@ -351,6 +358,7 @@ namespace SummitSportsApp
         public static void GetCategories(CheckedListBox clb)
         {
             categoriesList.Clear();
+            clb.Items.Clear();
             try
             {
                 command = new SqlCommand("Select CategoryID, CategoryName From " + SCHEMA_NAME + "Categories;", connection);
@@ -456,6 +464,11 @@ namespace SummitSportsApp
                     command = new SqlCommand("Update " + SCHEMA_NAME + "Inventory Set Quantity = Quantity - " + frmCart.Quantities[i] + " Where InventoryID = " + frmCart.InventoryIDs[i] + ";", connection);
                     command.ExecuteNonQuery();
                 }
+                for (int i = 0; i < frmPOSCart.InventoryIDs.Count; i++)
+                {
+                    command = new SqlCommand("Update " + SCHEMA_NAME + "Inventory Set Quantity = Quantity - " + frmPOSCart.Quantities[i] + " Where InventoryID = " + frmPOSCart.InventoryIDs[i] + ";", connection);
+                    command.ExecuteNonQuery();
+                }
                 return true;
             }
             catch (Exception ex)
@@ -475,10 +488,16 @@ namespace SummitSportsApp
                 cmd.Append("Insert into " + SCHEMA_NAME + "Orders (PersonID, OrderDate, CC_Number, ExpDate, CCV");
                 if (order.discount != null && order.discount.discountLevel == 0)
                     cmd.Append(", DiscountID");
+                if (order.managerID != 0)
+                    cmd.Append(", EmployeeID");
                 cmd.Append(") Output INSERTED.OrderID Values (" + order.personID + ", '" + DateTime.Now.ToString("yyyy-MM-dd") + "', '" + order.cardNumber + "', '" + order.expDate + "', '" + order.ccv + "'");
                 if (order.discount != null && order.discount.discountLevel == 0)
                     cmd.Append(", " + order.discount.discountID);
+                if (order.managerID != 0)
+                    cmd.Append(", " + order.managerID);
                 cmd.Append(");");
+
+                //MessageBox.Show(cmd.ToString());
 
                 command = new SqlCommand(cmd.ToString(), connection);
                 int OrderID = (int)command.ExecuteScalar();
@@ -509,6 +528,418 @@ namespace SummitSportsApp
                 return false;
             }
         }
+        #endregion
+
+        #region manager
+
+        public static void GetCustomers(DataGridView dgv, Form form)
+        {
+            try
+            {
+                dataAdapter = new SqlDataAdapter();
+                customersTable = new DataTable();
+                command = new SqlCommand("Select PersonID, (Coalesce((Title + ' '), '') + NameFirst + ' ' + Coalesce((NameMiddle + ' '), '') + NameLast + Coalesce((' ' + Suffix), '')) as [FullName], Email, PhonePrimary, PhoneSecondary From " + SCHEMA_NAME + "Person Where PersonDeleted = 0 OR PersonDeleted Is Null Order By PersonID;", connection);
+                dataAdapter.SelectCommand = command;
+                dataAdapter.Fill(customersTable);
+
+                dgv.AutoGenerateColumns = false;
+                dgv.DataSource = customersTable;
+                dgv.Columns["ID"].DataPropertyName = "PersonID";
+                dgv.Columns["name"].DataPropertyName = "FullName";
+                dgv.Columns["email"].DataPropertyName = "Email";
+                dgv.Columns["phone1"].DataPropertyName = "PhonePrimary";
+                dgv.Columns["phone2"].DataPropertyName = "PhoneSecondary";
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+                MessageBox.Show("Unable to fetch customers.\nSorry, please try again later.", "Customer Request Unsuccessful", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                form.Close();
+            }
+        }
+
+        public static void GetCustomersToEdit(DataGridView dgv, Form form)
+        {
+            try
+            {
+                dataAdapter = new SqlDataAdapter();
+                customersTable = new DataTable();
+                command = new SqlCommand("Select PersonID, (Coalesce((Title + ' '), '') + NameFirst + ' ' + Coalesce((NameMiddle + ' '), '') + NameLast + Coalesce((' ' + Suffix), '')) as [FullName], Title, NameFirst, NameMiddle, NameLast, Suffix, Address1, Address2, Address3, City, Zipcode, State, Email, PhonePrimary, PhoneSecondary From " + SCHEMA_NAME + "Person Order By PersonID;", connection);
+                dataAdapter.SelectCommand = command;
+                dataAdapter.Fill(customersTable);
+
+                dgv.AutoGenerateColumns = false;
+                dgv.DataSource = customersTable;
+                dgv.Columns["ID"].DataPropertyName = "PersonID";
+                dgv.Columns["name"].DataPropertyName = "FullName";
+                dgv.Columns["email"].DataPropertyName = "Email";
+                dgv.Columns["phone1"].DataPropertyName = "PhonePrimary";
+                dgv.Columns["phone2"].DataPropertyName = "PhonrSecondary";
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+                MessageBox.Show("Unable to fetch customers.\nSorry, please try again later.", "Customer Request Unsuccessful", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                form.Close();
+            }
+        }
+
+        public static void GetManagerInventory(DataGridView dgv, CheckedListBox clb, Form form)
+        {
+            try
+            {
+                GetCategories(clb);
+                dataAdapter = new SqlDataAdapter();
+                dataTable = new DataTable();
+                command = new SqlCommand("Select InventoryID, ItemName, ItemDescription, i.CategoryID, CategoryName, RetailPrice, Cost, Quantity, RestockThreshold, ItemImage, Discontinued From " + SCHEMA_NAME + "Inventory as i Join " + SCHEMA_NAME + "Categories as c On i.CategoryID = c.CategoryID Order By CategoryID, ItemName;", connection);
+                dataAdapter.SelectCommand = command;
+                dataAdapter.Fill(dataTable);
+
+                dgv.AutoGenerateColumns = false;
+                dgv.DataSource = dataTable;
+                dgv.Columns["inventoryID"].DataPropertyName = "InventoryID";
+                dgv.Columns["itemName"].DataPropertyName = "ItemName";
+                dgv.Columns["categoryName"].DataPropertyName = "CategoryName";
+                dgv.Columns["retailPrice"].DataPropertyName = "RetailPrice";
+                dgv.Columns["cost"].DataPropertyName = "Cost";
+                dgv.Columns["quantity"].DataPropertyName = "Quantity";
+                dgv.Columns["restockThreshold"].DataPropertyName = "RestockThreshold";
+                dgv.Columns["discontinued"].DataPropertyName = "Discontinued";
+
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+                MessageBox.Show("Unable to get inventory items.\nSorry, please try again later.", "Inventory Request Unsuccessful", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                form.Close();
+            }
+        }
+
+        public static bool GetInventory()
+        {
+            try
+            {
+                dataAdapter = new SqlDataAdapter();
+                dataTable = new DataTable();
+                command = new SqlCommand("Select InventoryID, ItemName, i.CategoryID, CategoryName, RetailPrice, Cost, Quantity, RestockThreshold, Discontinued From " + SCHEMA_NAME + "Inventory as i Join " + SCHEMA_NAME + "Categories as c On i.CategoryID = c.CategoryID Order By CategoryID, InventoryID, ItemName;", connection);
+                dataAdapter.SelectCommand = command;
+                dataAdapter.Fill(dataTable);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+                MessageBox.Show("Unable to get inventory items.\nSorry, please try again later.", "Inventory Request Unsuccessful", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+        }
+
+        public static bool GetAvailableInventory()
+        {
+            try
+            {
+                dataAdapter = new SqlDataAdapter();
+                dataTable = new DataTable();
+                command = new SqlCommand("Select InventoryID, ItemName, i.CategoryID, CategoryName, RetailPrice, Cost, Quantity, RestockThreshold, Discontinued From " + SCHEMA_NAME + "Inventory as i Join " + SCHEMA_NAME + "Categories as c On i.CategoryID = c.CategoryID Where Discontinued = 0 OR Discontinued Is Null Order By CategoryID, InventoryID, ItemName;", connection);
+                dataAdapter.SelectCommand = command;
+                dataAdapter.Fill(dataTable);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+                MessageBox.Show("Unable to get inventory items.\nSorry, please try again later.", "Inventory Request Unsuccessful", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+        }
+
+        public static bool GetRestockInventory()
+        {
+            try
+            {
+                dataAdapter = new SqlDataAdapter();
+                dataTable = new DataTable();
+                command = new SqlCommand("Select InventoryID, ItemName, i.CategoryID, CategoryName, RetailPrice, Cost, Quantity, RestockThreshold, Discontinued From " + SCHEMA_NAME + "Inventory as i Join " + SCHEMA_NAME + "Categories as c On i.CategoryID = c.CategoryID Where (Discontinued = 0 OR Discontinued Is Null) AND (Quantity <= RestockThreshold) Order By CategoryID, InventoryID, ItemName;", connection);
+                dataAdapter.SelectCommand = command;
+                dataAdapter.Fill(dataTable);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+                MessageBox.Show("Unable to get inventory items.\nSorry, please try again later.", "Inventory Request Unsuccessful", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+        }
+
+        public static bool GetCustomersRep()
+        {
+            try
+            {
+                dataAdapter = new SqlDataAdapter();
+                dataTable = new DataTable();
+                command = new SqlCommand("Select p.PersonID, LogonName, (Coalesce((Title + ' '), '') + NameFirst + ' ' + Coalesce((NameMiddle + ' '), '') + NameLast + Coalesce((' ' + Suffix), '')) as [FullName], Address1, Address2, Address3, City, Zipcode, State, Email, PhonePrimary, PhoneSecondary, AccountDisabled From " + SCHEMA_NAME + "Person as p Join " + SCHEMA_NAME + "Logon as l On p.PersonID = L.PersonID Where (PersonDeleted = 0 OR PersonDeleted Is Null) AND (PositionID = 1002) Order By PersonID;", connection);
+                dataAdapter.SelectCommand = command;
+                dataAdapter.Fill(dataTable);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+                MessageBox.Show("Unable to get customers.\nSorry, please try again later.", "Customer Request Unsuccessful", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+        }
+
+        public static bool GetEmployeesRep()
+        {
+            try
+            {
+                dataAdapter = new SqlDataAdapter();
+                dataTable = new DataTable();
+                command = new SqlCommand("Select p.PersonID, LogonName, (Coalesce((Title + ' '), '') + NameFirst + ' ' + Coalesce((NameMiddle + ' '), '') + NameLast + Coalesce((' ' + Suffix), '')) as [FullName], Address1, Address2, Address3, City, Zipcode, State, Email, PhonePrimary, PhoneSecondary, AccountDisabled From " + SCHEMA_NAME + "Person as p Join " + SCHEMA_NAME + "Logon as l On p.PersonID = L.PersonID Where (PersonDeleted = 0 OR PersonDeleted Is Null) AND (PositionID != 1002) Order By PersonID;", connection);
+                dataAdapter.SelectCommand = command;
+                dataAdapter.Fill(dataTable);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+                MessageBox.Show("Unable to get employees.\nSorry, please try again later.", "Employee Request Unsuccessful", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+        }
+
+        public static bool GetSales(string start, string end)
+        {
+            try
+            {
+                dataAdapter = new SqlDataAdapter();
+                dataTable = new DataTable();
+                command = new SqlCommand("Select o.OrderID, OrderDate, o.PersonID, (p.NameFirst + ' ' + p.NameLast) as [Name], ItemName, d.Quantity, (d.Quantity * RetailPrice) as [Total] From " + SCHEMA_NAME + "Orders as o Join " + SCHEMA_NAME + "OrderDetails as d On o.OrderID = d.OrderID Join " + SCHEMA_NAME + "Inventory as i on d.InventoryID = i.InventoryID Join " + SCHEMA_NAME + "Person as p On o.PersonID = p.PersonID Where OrderDate Between '" + start + "' And '" + end + "' Order By OrderDate, OrderID;", connection);
+                dataAdapter.SelectCommand = command;
+                dataAdapter.Fill(dataTable);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+                MessageBox.Show("Unable to get sales.\nSorry, please try again later.", "Sales Request Unsuccessful", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+        }
+
+        public static bool GetSales(string start, string end, int personID)
+        {
+            try
+            {
+                dataAdapter = new SqlDataAdapter();
+                dataTable = new DataTable();
+                command = new SqlCommand("Select o.OrderID, OrderDate, o.PersonID, (p.NameFirst + ' ' + p.NameLast) as [Name], ItemName, d.Quantity, (d.Quantity * RetailPrice) as [Total] From " + SCHEMA_NAME + "Orders as o Join " + SCHEMA_NAME + "OrderDetails as d On o.OrderID = d.OrderID Join " + SCHEMA_NAME + "Inventory as i on d.InventoryID = i.InventoryID Join " + SCHEMA_NAME + "Person as p On o.PersonID = p.PersonID Where (p.PersonID = " + personID + ") AND (OrderDate Between '" + start + "' And '" + end + "') Order By OrderDate, OrderID;", connection);
+                dataAdapter.SelectCommand = command;
+                dataAdapter.Fill(dataTable);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+                MessageBox.Show("Unable to get sales.\nSorry, please try again later.", "Sales Request Unsuccessful", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+        }
+
+        public static bool UpdateInventoryRow(int id, string name, string description, decimal price, decimal cost, int qty, int thr)
+        {
+            try
+            {
+                command = new SqlCommand("Update " + SCHEMA_NAME + "Inventory Set ItemName = '" + name + "', ItemDescription = '" + description + "', RetailPrice = " + price + ", Cost = " + cost + ", Quantity = " + qty + ", RestockThreshold = " + thr + "Where InventoryID = " + id + ";", connection);
+                command.ExecuteNonQuery();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+                MessageBox.Show("Unable to update inventory item.\nSorry, please try again later.", "Inventory Update Unsuccessful", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+        }
+
+        public static bool UpdateCustomerRow(int personID, string fname, string lname, string addy1, string city, string state, string zip, string email, string phone1, string phone2, string title, string mname, string suffix, string addy2, string addy3)
+        {
+            try
+            {
+                StringBuilder cmd = new StringBuilder();
+
+
+                // Person Table Command
+                cmd.Append("Update " + SCHEMA_NAME + "Person Set NameFirst = '" + fname + "', NameLast = '" + lname + "', Address1 = '" + addy1 + "', City = '" + city + "', State = '" + state + "', Zipcode = '" + zip + "'");
+
+                if (email != "")
+                    cmd.Append(", Email = '" + email + "'");
+                else
+                    cmd.Append(", Email = Null");
+
+                if (phone1 != "")
+                    cmd.Append(", PhonePrimary = '" + phone1 + "'");
+                else
+                    cmd.Append(", PhonePrimary = Null");
+
+                if (phone2 != "")
+                    cmd.Append(", PhoneSecondary = '" + phone2 + "'");
+                else
+                    cmd.Append(", PhoneSecondary = Null");
+
+                if (title != "")
+                    cmd.Append(", Title = '" + title + "'");
+                else
+                    cmd.Append(", Title = Null");
+
+                if (mname != "")
+                    cmd.Append(", NameMiddle = '" + mname + "'");
+                else
+                    cmd.Append(", NameMiddle = Null");
+
+                if (suffix != "")
+                    cmd.Append(", Suffix = '" + suffix + "'");
+                else
+                    cmd.Append(", Suffix = Null");
+
+                if (addy2 != "")
+                    cmd.Append(", Address2 = '" + addy2 + "'");
+                else
+                    cmd.Append(", Address2 = Null");
+
+                if (addy3 != "")
+                    cmd.Append(", Address3 = '" + addy3 + "'");
+                else
+                    cmd.Append(", Address3 = Null");
+
+
+                cmd.Append(" Where PersonID = " + personID + ";");
+                // MessageBox.Show(cmd.ToString());
+
+                command = new SqlCommand(cmd.ToString(), connection);
+                command.ExecuteNonQuery();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+                MessageBox.Show("Unable to update user record.\nSorry, please try again later.", "User Update Unsuccessful", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+        }
+
+        public static bool DiscontinueInventoryRow(int id)
+        {
+            try
+            {
+                command = new SqlCommand("Update " + SCHEMA_NAME + "Inventory Set Discontinued = 1 Where InventoryID = " + id + ";", connection);
+                command.ExecuteNonQuery();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+                MessageBox.Show("Unable to update inventory item.\nSorry, please try again later.", "Inventory Update Unsuccessful", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+        }
+
+        public static bool DisableUser(int id)
+        {
+            try
+            {
+                command = new SqlCommand("Update " + SCHEMA_NAME + "Logon Set AccountDisabled = 1 Where PersonID = " + id + ";", connection);
+                command.ExecuteNonQuery();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+                MessageBox.Show("Unable to disable user.\nSorry, please try again later.", "User Update Unsuccessful", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+        }
+
+        public static bool DeleteUser(int id)
+        {
+            try
+            {
+                command = new SqlCommand("Update " + SCHEMA_NAME + "Logon Set AccountDeleted = 1 Where PersonID = " + id + ";", connection);
+                command.ExecuteNonQuery();
+                command = new SqlCommand("Update " + SCHEMA_NAME + "Person Set PersonDeleted = 1 Where PersonID = " + id + ";", connection);
+                command.ExecuteNonQuery();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+                MessageBox.Show("Unable to delete user.\nSorry, please try again later.", "User Update Unsuccessful", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+        }
+
+        public static bool UpdateImage(int id, byte[] image)
+        {
+            try
+            {
+                command = new SqlCommand("Update " + SCHEMA_NAME + "Inventory Set ItemImage = (@Image) Where InventoryID = " + id + ";", connection);
+                SqlParameter cmdParams = command.Parameters.AddWithValue("@Image", image);
+                cmdParams.DbType = DbType.Binary;
+                command.ExecuteNonQuery();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+                MessageBox.Show("Unable to update inventory item image.\nSorry, please try again later.", "Inventory Update Unsuccessful", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+        }
+
+        public static void PopulateCategories(ComboBox cbx, ref List<int> ids, frmNewInventory form)
+        {
+            try
+            {
+                dataAdapter = new SqlDataAdapter();
+                dataTable = new DataTable();
+                command = new SqlCommand("Select * From " + SCHEMA_NAME + "Categories", connection);
+                dataAdapter.SelectCommand = command;
+                dataAdapter.Fill(dataTable);
+
+                foreach (DataRow row in dataTable.Rows)
+                {
+                    cbx.Items.Add(row["CategoryName"]);
+                    ids.Add((int)row["CategoryID"]);
+                }
+
+                cbx.SelectedIndex = 0;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+                MessageBox.Show("Unable to retrieve categories.\nSorry, please try again later.", "Error Retrieving Data", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                form.Close();
+            }
+        }
+
+        public static bool AddInventoryRow(string name, string description, decimal price, decimal cost, int qty, int thr, int category)
+        {
+            try
+            {
+                command = new SqlCommand("Insert Into " + SCHEMA_NAME + "Inventory (ItemName, ItemDescription, CategoryID, RetailPrice, Cost, Quantity, RestockThreshold) Values ('" + name + "', '" + description + "', " + category + ", " + price + ", " + cost + ", " + qty + ", " + thr + ");", connection);
+                command.ExecuteNonQuery();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+                MessageBox.Show("Unable to save new item.\nSorry, please try again later.", "Error Saving Data", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+        }
+
         #endregion
     }
 }
