@@ -69,7 +69,7 @@ namespace SummitSportsApp
             {
                 DataRow[] result = clsSQL.DataTable.Select("InventoryID = " + inventoryIDs[i]);
                 name = result[0]["ItemName"].ToString();
-                price = (decimal)result[0]["RetailPrice"];
+                price = Convert.ToDecimal(result[0]["RetailPrice"]);
                 qty = quantities[i];
                 total = price * qty;
                 index = i;
@@ -113,7 +113,7 @@ namespace SummitSportsApp
                 {
                     DataRow[] result = clsSQL.DataTable.Select("InventoryID = " + inventoryIDs[i]);
                     name = result[0]["ItemName"].ToString();
-                    price = (decimal)result[0]["RetailPrice"];
+                    price = Convert.ToDecimal(result[0]["RetailPrice"]);
                     qty = quantities[i];
                     total = price * qty;
                     index = i;
@@ -179,7 +179,7 @@ namespace SummitSportsApp
             int index = Convert.ToInt32(dgvCart.SelectedRows[0].Cells["Index"].Value);
             int id = inventoryIDs[index];
             DataRow[] result = clsSQL.DataTable.Select("InventoryID = " + id);
-            result[0]["Quantity"] = (int)result[0]["Quantity"] + frmPOSCart.Quantities[index];
+            result[0]["Quantity"] = Convert.ToInt32(result[0]["Quantity"]) + frmPOSCart.Quantities[index];
             frmPOSCart.InventoryIDs.RemoveAt(index);
             frmPOSCart.Quantities.RemoveAt(index);
             // dgvCart.Rows.RemoveAt(dgvCart.CurrentCell.RowIndex);
@@ -192,7 +192,7 @@ namespace SummitSportsApp
             for (int i = 0; i < frmPOSCart.InventoryIDs.Count; i++)
             {
                 DataRow[] result = clsSQL.DataTable.Select("InventoryID = " + inventoryIDs[i]);
-                result[0]["Quantity"] = (int)result[0]["Quantity"] + frmPOSCart.Quantities[i];
+                result[0]["Quantity"] = Convert.ToInt32(result[0]["Quantity"]) + frmPOSCart.Quantities[i];
             }
             inventoryIDs.Clear();
             quantities.Clear();
@@ -298,7 +298,7 @@ namespace SummitSportsApp
                             if (cartDiscount.discountType == 0)
                             {
                                 DataRow[] result = clsSQL.DataTable.Select("InventoryID = " + inventoryIDs[i]);
-                                decimal price = (decimal)result[0]["RetailPrice"];
+                                decimal price = Convert.ToDecimal(result[0]["RetailPrice"]);
                                 int qty = quantities[i];
                                 decimal total = price * qty;
 

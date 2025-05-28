@@ -121,7 +121,7 @@ namespace SummitSportsApp
 
             if (personID == 0)
             {
-                if (clsSQL.GetSales(startdate, stopdate, personID))
+                if (clsSQL.GetSales(startdate, stopdate))
                 {
                     clsHTML.ClearReport();
                     clsHTML.PrintReport(clsHTML.GenerateSalesReport("Monthly Sales", startdate, stopdate));
@@ -129,7 +129,7 @@ namespace SummitSportsApp
             }
             else
             {
-                if (clsSQL.GetSales(startdate, stopdate))
+                if (clsSQL.GetSales(startdate, stopdate, personID))
                 {
                     clsHTML.ClearReport();
                     clsHTML.PrintReport(clsHTML.GenerateSalesReport("Monthly Sales", startdate, stopdate));
@@ -164,7 +164,7 @@ namespace SummitSportsApp
         {
             if (dgvCustomers.SelectedRows.Count > 0)
             {
-                int customerID = (int)dgvCustomers.SelectedRows[0].Cells["id"].Value;
+                int customerID = Convert.ToInt32(dgvCustomers.SelectedRows[0].Cells["id"].Value);
                 personID = customerID;
             }
             else
