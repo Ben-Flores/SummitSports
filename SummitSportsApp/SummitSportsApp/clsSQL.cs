@@ -15,7 +15,7 @@ namespace SummitSportsApp
 {
     internal class clsSQL
     {
-        private const string CONNECTION_STRING = @"Data Source=.\inew233x.db;Version=3";
+        private const string CONNECTION_STRING = @"Data Source=inew233x.db;Version=3";
         private static SQLiteConnection connection;
         private static SQLiteCommand command;
         private static SQLiteDataAdapter dataAdapter;
