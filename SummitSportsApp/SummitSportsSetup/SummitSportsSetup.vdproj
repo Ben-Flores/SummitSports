@@ -27,6 +27,18 @@
         }
         "Entry"
         {
+        "MsmKey" = "8:_68C3441682562762888004A4D221CF12"
+        "OwnerKey" = "8:_F32E20DA59E948A88EBED5513C8982CF"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_A80F0983C2C2450B8E277C973000AE41"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
         "MsmKey" = "8:_CAE32FBBE11F4E32A2CDD698F7494219"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
@@ -47,6 +59,12 @@
         {
         "MsmKey" = "8:_UNDEFINED"
         "OwnerKey" = "8:_F32E20DA59E948A88EBED5513C8982CF"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
+        "MsmKey" = "8:_UNDEFINED"
+        "OwnerKey" = "8:_68C3441682562762888004A4D221CF12"
         "MsmSig" = "8:_UNDEFINED"
         }
         "Entry"
@@ -174,6 +192,57 @@
             {
             "SourcePath" = "8:..\\SummitSportsApp\\bin\\Debug\\SummitSportsHelp.chm"
             "TargetName" = "8:SummitSportsHelp.chm"
+            "Tag" = "8:"
+            "Folder" = "8:_8BB2631031814F21B0DE8C52058E5871"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{9F6F8455-1EF1-4B85-886A-4223BCC8E7F7}:_68C3441682562762888004A4D221CF12"
+            {
+            "AssemblyRegister" = "3:1"
+            "AssemblyIsInGAC" = "11:FALSE"
+            "AssemblyAsmDisplayName" = "8:System.Data.SQLite, Version=1.0.119.0, Culture=neutral, PublicKeyToken=db937bc2d44ff139, processorArchitecture=MSIL"
+                "ScatterAssemblies"
+                {
+                    "_68C3441682562762888004A4D221CF12"
+                    {
+                    "Name" = "8:System.Data.SQLite.dll"
+                    "Attributes" = "3:512"
+                    }
+                }
+            "SourcePath" = "8:System.Data.SQLite.dll"
+            "TargetName" = "8:"
+            "Tag" = "8:"
+            "Folder" = "8:_8BB2631031814F21B0DE8C52058E5871"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:TRUE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_A80F0983C2C2450B8E277C973000AE41"
+            {
+            "SourcePath" = "8:..\\SummitSportsApp\\bin\\Debug\\inew233x.db"
+            "TargetName" = "8:inew233x.db"
             "Tag" = "8:"
             "Folder" = "8:_8BB2631031814F21B0DE8C52058E5871"
             "Condition" = "8:"
@@ -858,7 +927,7 @@
         {
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_F32E20DA59E948A88EBED5513C8982CF"
             {
-            "SourcePath" = "8:..\\SummitSportsApp\\obj\\Debug\\SummitSportsApp.exe"
+            "SourcePath" = "8:..\\SummitSportsApp\\obj\\Release\\SummitSportsApp.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_8BB2631031814F21B0DE8C52058E5871"
