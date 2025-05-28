@@ -27,13 +27,19 @@
         }
         "Entry"
         {
+        "MsmKey" = "8:_4A044BB6E5CE4F4BBA556C65B0CD44E2"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
         "MsmKey" = "8:_68C3441682562762888004A4D221CF12"
         "OwnerKey" = "8:_F32E20DA59E948A88EBED5513C8982CF"
         "MsmSig" = "8:_UNDEFINED"
         }
         "Entry"
         {
-        "MsmKey" = "8:_A80F0983C2C2450B8E277C973000AE41"
+        "MsmKey" = "8:_6EDA4DB6883447DA9D78EFE73F670514"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
@@ -208,6 +214,26 @@
             "IsDependency" = "11:FALSE"
             "IsolateTo" = "8:"
             }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_4A044BB6E5CE4F4BBA556C65B0CD44E2"
+            {
+            "SourcePath" = "8:..\\SummitSportsApp\\bin\\Debug\\x86\\SQLite.Interop.dll"
+            "TargetName" = "8:SQLite.Interop.dll"
+            "Tag" = "8:"
+            "Folder" = "8:_8BB2631031814F21B0DE8C52058E5871"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
             "{9F6F8455-1EF1-4B85-886A-4223BCC8E7F7}:_68C3441682562762888004A4D221CF12"
             {
             "AssemblyRegister" = "3:1"
@@ -239,9 +265,9 @@
             "IsDependency" = "11:TRUE"
             "IsolateTo" = "8:"
             }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_A80F0983C2C2450B8E277C973000AE41"
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_6EDA4DB6883447DA9D78EFE73F670514"
             {
-            "SourcePath" = "8:..\\SummitSportsApp\\bin\\Debug\\inew233x.db"
+            "SourcePath" = "8:..\\SummitSportsApp\\inew233x.db"
             "TargetName" = "8:inew233x.db"
             "Tag" = "8:"
             "Folder" = "8:_8BB2631031814F21B0DE8C52058E5871"
@@ -378,7 +404,7 @@
         "Name" = "8:Microsoft Visual Studio"
         "ProductName" = "8:Summit Sports"
         "ProductCode" = "8:{0EE8D4BE-C669-4FA6-95F2-DA3F696151F2}"
-        "PackageCode" = "8:{F0E24AD1-01D0-4771-87C0-6EDB08D97222}"
+        "PackageCode" = "8:{F875B949-9434-4E04-8426-53AA709AD308}"
         "UpgradeCode" = "8:{E69C7499-2CE4-425B-97FC-1348A422A46D}"
         "AspNetVersion" = "8:2.0.50727.0"
         "RestartWWWService" = "11:FALSE"
