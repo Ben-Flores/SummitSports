@@ -115,22 +115,22 @@ namespace SummitSportsApp
             if (dgvItems.SelectedRows.Count > 0)
             {
                 // MessageBox.Show(dgvItems.SelectedRows[0].Cells["InventoryID"].Value.ToString());
-                int id = (int)dgvItems.SelectedRows[0].Cells["InventoryID"].Value;
+                int id = Convert.ToInt32(dgvItems.SelectedRows[0].Cells["InventoryID"].Value);
                 DataRow[] result = clsSQL.DataTable.Select("InventoryID = " + id);
                 foreach (var row in result)
                 {
                     lblItemName.Text = (string)row["ItemName"];
                     lblItemDescription.Text = (string)row["ItemDescription"];
-                    lblRetailPrice.Text = ((decimal)row["RetailPrice"]).ToString("C");
-                    lblTotalPrice.Text = ((decimal)row["RetailPrice"]).ToString("C");
+                    lblRetailPrice.Text = (Convert.ToDecimal(row["RetailPrice"])).ToString("C");
+                    lblTotalPrice.Text = (Convert.ToDecimal(row["RetailPrice"])).ToString("C");
                     cbxQuantity.Items.Clear();
-                    if ((int)row["Quantity"] < 1)
+                    if (Convert.ToInt32(row["Quantity"]) < 1)
                     {
                         btnAdd.Enabled = false;
                     }
                     else
                     {
-                        for (int i = 1; i <= (int)row["Quantity"]; i++)
+                        for (int i = 1; i <= Convert.ToInt32(row["Quantity"]); i++)
                         {
                             cbxQuantity.Items.Add(i.ToString());
                         }
@@ -193,7 +193,7 @@ namespace SummitSportsApp
 
         private void btnAdd_Click(object sender, EventArgs e)
         {
-            int id = (int)dgvItems.SelectedRows[0].Cells["InventoryID"].Value;
+            int id = Convert.ToInt32(dgvItems.SelectedRows[0].Cells["InventoryID"].Value);
             int qty = Convert.ToInt32(cbxQuantity.SelectedItem);
 
             if (frmPOSCart.InventoryIDs.Count < 1)
@@ -220,15 +220,15 @@ namespace SummitSportsApp
             }
 
             DataRow[] result = clsSQL.DataTable.Select("InventoryID = " + id);
-            result[0]["Quantity"] = (int)result[0]["Quantity"] - qty;
+            result[0]["Quantity"] = Convert.ToInt32(result[0]["Quantity"]) - qty;
             cbxQuantity.Items.Clear();
-            if ((int)result[0]["Quantity"] < 1)
+            if (Convert.ToInt32(result[0]["Quantity"]) < 1)
             {
                 btnAdd.Enabled = false;
             }
             else
             {
-                for (int i = 1; i <= (int)result[0]["Quantity"]; i++)
+                for (int i = 1; i <= Convert.ToInt32(result[0]["Quantity"]); i++)
                 {
                     cbxQuantity.Items.Add(i.ToString());
                 }
@@ -265,22 +265,22 @@ namespace SummitSportsApp
 
         private void btnRemove_Click(object sender, EventArgs e)
         {
-            int id = (int)dgvItems.SelectedRows[0].Cells["InventoryID"].Value;
+            int id = Convert.ToInt32(dgvItems.SelectedRows[0].Cells["InventoryID"].Value);
 
             for (int i = 0; i < frmPOSCart.InventoryIDs.Count; i++)
             {
                 if (frmPOSCart.InventoryIDs[i] == id)
                 {
                     DataRow[] result = clsSQL.DataTable.Select("InventoryID = " + id);
-                    result[0]["Quantity"] = (int)result[0]["Quantity"] + frmPOSCart.Quantities[i];
+                    result[0]["Quantity"] = Convert.ToInt32(result[0]["Quantity"]) + frmPOSCart.Quantities[i];
                     cbxQuantity.Items.Clear();
-                    if ((int)result[0]["Quantity"] < 1)
+                    if (Convert.ToInt32(result[0]["Quantity"]) < 1)
                     {
                         btnAdd.Enabled = false;
                     }
                     else
                     {
-                        for (int j = 1; j <= (int)result[0]["Quantity"]; j++)
+                        for (int j = 1; j <= Convert.ToInt32(result[0]["Quantity"]); j++)
                         {
                             cbxQuantity.Items.Add(j.ToString());
                         }
@@ -356,7 +356,7 @@ namespace SummitSportsApp
         {
             if (dgvCustomers.SelectedRows.Count > 0)
             {
-                int customerID = (int)dgvCustomers.SelectedRows[0].Cells["id"].Value;
+                int customerID = Convert.ToInt32(dgvCustomers.SelectedRows[0].Cells["id"].Value);
                 personID = customerID;
                 if (frmPOSCart.InventoryIDs.Count > 0)
                     btnCart.Enabled = true;

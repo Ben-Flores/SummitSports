@@ -111,16 +111,16 @@ namespace SummitSportsApp
             if (dgvItems.SelectedRows.Count > 0)
             {
                 // MessageBox.Show(dgvItems.SelectedRows[0].Cells["InventoryID"].Value.ToString());
-                int id = (int)dgvItems.SelectedRows[0].Cells["InventoryID"].Value;
+                int id = Convert.ToInt32(dgvItems.SelectedRows[0].Cells["InventoryID"].Value);
                 DataRow[] result = clsSQL.DataTable.Select("InventoryID = " + id);
                 foreach (var row in result)
                 {
                     tbxItemName.Text = (string)row["ItemName"];
                     tbxDescription.Text = (string)row["ItemDescription"];
-                    tbxPrice.Text = ((decimal)row["RetailPrice"]).ToString("0.00");
-                    tbxCost.Text = ((decimal)row["Cost"]).ToString("0.00");
-                    tbxQuantity.Text = ((int)row["Quantity"]).ToString();
-                    tbxThreshold.Text = ((int)row["RestockThreshold"]).ToString();
+                    tbxPrice.Text = (Convert.ToDecimal(row["RetailPrice"])).ToString("0.00");
+                    tbxCost.Text = (Convert.ToDecimal(row["Cost"])).ToString("0.00");
+                    tbxQuantity.Text = (Convert.ToInt32(row["Quantity"])).ToString();
+                    tbxThreshold.Text = (Convert.ToInt32(row["RestockThreshold"])).ToString();
                     if (row["ItemImage"] != DBNull.Value)
                     {
                         using (MemoryStream ms = new MemoryStream((byte[])row["ItemImage"]))
@@ -164,7 +164,7 @@ namespace SummitSportsApp
 
         private void btnUpdateItem_Click(object sender, EventArgs e)
         {
-            int id = (int)dgvItems.SelectedRows[0].Cells["InventoryID"].Value;
+            int id = Convert.ToInt32(dgvItems.SelectedRows[0].Cells["InventoryID"].Value);
 
             tbxItemName.Text = tbxItemName.Text.Trim();
             tbxDescription.Text = tbxDescription.Text.Trim();
@@ -181,7 +181,7 @@ namespace SummitSportsApp
 
         private void btnDiscontinue_Click(object sender, EventArgs e)
         {
-            int id = (int)dgvItems.SelectedRows[0].Cells["InventoryID"].Value;
+            int id = Convert.ToInt32(dgvItems.SelectedRows[0].Cells["InventoryID"].Value);
             if (clsSQL.DiscontinueInventoryRow(id))
             {
                 clsSQL.GetManagerInventory(dgvItems, clbCategories, this);
@@ -192,7 +192,7 @@ namespace SummitSportsApp
 
         private void btnImage_Click(object sender, EventArgs e)
         {
-            int id = (int)dgvItems.SelectedRows[0].Cells["InventoryID"].Value;
+            int id = Convert.ToInt32(dgvItems.SelectedRows[0].Cells["InventoryID"].Value);
 
             OpenFileDialog openFile = new OpenFileDialog();
             openFile.ValidateNames = true;

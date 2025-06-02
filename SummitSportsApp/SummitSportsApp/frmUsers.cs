@@ -59,7 +59,7 @@ namespace SummitSportsApp
         {
             if (dgvCustomers.SelectedRows.Count > 0)
             {
-                int id = (int)dgvCustomers.SelectedRows[0].Cells["ID"].Value;
+                int id = Convert.ToInt32(dgvCustomers.SelectedRows[0].Cells["ID"].Value);
                 DataRow[] result = clsSQL.CustomersTable.Select("PersonID = " + id);
                 foreach (var row in result)
                 {
@@ -205,7 +205,7 @@ namespace SummitSportsApp
 
         private void btnUpdateUser_Click(object sender, EventArgs e)
         {
-            int id = (int)dgvCustomers.SelectedRows[0].Cells["ID"].Value;
+            int id = Convert.ToInt32(dgvCustomers.SelectedRows[0].Cells["ID"].Value);
             tbxMiddleName.Text = tbxMiddleName.Text.Trim();
             tbxSuffix.Text = tbxSuffix.Text.Trim();
             tbxTitle.Text = tbxTitle.Text.Trim();
@@ -228,7 +228,7 @@ namespace SummitSportsApp
 
         private void btnDisableUser_Click(object sender, EventArgs e)
         {
-            int id = (int)dgvCustomers.SelectedRows[0].Cells["ID"].Value;
+            int id = Convert.ToInt32(dgvCustomers.SelectedRows[0].Cells["ID"].Value);
             if (clsSQL.DisableUser(id))
             {
                 clsSQL.GetCustomersToEdit(dgvCustomers, this);
@@ -287,7 +287,7 @@ namespace SummitSportsApp
 
         private void btnDelete_Click(object sender, EventArgs e)
         {
-            int id = (int)dgvCustomers.SelectedRows[0].Cells["ID"].Value;
+            int id = Convert.ToInt32(dgvCustomers.SelectedRows[0].Cells["ID"].Value);
             if (clsSQL.DeleteUser(id))
             {
                 clsSQL.GetCustomersToEdit(dgvCustomers, this);

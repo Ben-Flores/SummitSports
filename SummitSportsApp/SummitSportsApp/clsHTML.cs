@@ -65,7 +65,7 @@ namespace SummitSportsApp
             {
                 DataRow[] result = clsSQL.DataTable.Select("InventoryID = " + order.inventoryIDs[i]);
                 name = result[0]["ItemName"].ToString();
-                price = (decimal)result[0]["RetailPrice"];
+                price = Convert.ToDecimal(result[0]["RetailPrice"]);
                 qty = order.quantities[i];
                 total = price * qty;
                 subtotal += total;
@@ -184,13 +184,13 @@ namespace SummitSportsApp
             {
                 DataRow result = clsSQL.DataTable.Rows[i];
 
-                id = (int)result["InventoryID"];
+                id = Convert.ToInt32(result["InventoryID"]);
                 name = result["ItemName"].ToString();
                 category = result["CategoryName"].ToString();
-                price = (decimal)result["RetailPrice"];
-                cost = (decimal)result["Cost"];
-                qty = (int)result["Quantity"];
-                thr = (int)result["RestockThreshold"];
+                price = Convert.ToDecimal(result["RetailPrice"]);
+                cost = Convert.ToDecimal(result["Cost"]);
+                qty = Convert.ToInt32(result["Quantity"]);
+                thr = Convert.ToInt32(result["RestockThreshold"]);
 
                 html.Append("<tr>");
                 html.Append($"<td id=\"left\">{id}</td>");
@@ -247,7 +247,7 @@ namespace SummitSportsApp
             {
                 DataRow result = clsSQL.DataTable.Rows[i];
 
-                id = (int)result["PersonID"];
+                id = Convert.ToInt32(result["PersonID"]);
                 user = result["LogonName"].ToString();
                 name = result["FullName"].ToString();
                 addy1 = result["Address1"].ToString();
@@ -320,13 +320,13 @@ namespace SummitSportsApp
             {
                 DataRow result = clsSQL.DataTable.Rows[i];
 
-                orderid = (int)result["OrderID"];
+                orderid = Convert.ToInt32(result["OrderID"]);
                 date = result["OrderDate"].ToString();
-                personid = (int)result["PersonID"];
+                personid = Convert.ToInt32(result["PersonID"]);
                 name = result["Name"].ToString();
                 item = result["ItemName"].ToString();
-                qty = (int)result["Quantity"];
-                total = (decimal)result["Total"];
+                qty = Convert.ToInt32(result["Quantity"]);
+                total = Convert.ToDecimal(result["Total"]);
                 grandtotal += total;
 
                 html.Append("<tr>");
