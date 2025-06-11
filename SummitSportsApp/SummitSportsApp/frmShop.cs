@@ -20,13 +20,18 @@ namespace SummitSportsApp
 
         StringBuilder searchFilter = new StringBuilder();
         StringBuilder categoriesFilter = new StringBuilder();
+        StringBuilder favoritesFilter = new StringBuilder();
+        List<int> favorites = new List<int>();
+        bool favoritesShown = false;
 
         public frmShop(frmLogon parentForm, int personID)
         {
             InitializeComponent();
             this.parentForm = parentForm;
             this.personID = personID;
+            clsSQL.GetCustomerFavorites(personID, ref favorites);
             clsSQL.GetCustomerInventory(dgvItems, clbCategories, this);
+            MarkCustomerFavorites();
             frmCart.InventoryIDs.Clear();
             frmCart.Quantities.Clear();
             frmPOSCart.InventoryIDs.Clear();
@@ -59,6 +64,22 @@ namespace SummitSportsApp
             parentForm.Show();
         }
 
+        void MarkCustomerFavorites()
+        {
+            foreach (int inventoryID in favorites)
+            {
+                foreach (DataGridViewRow row in dgvItems.Rows)
+                {
+                    if (Convert.ToInt32(row.Cells["InventoryID"].Value) == inventoryID)
+                    {
+                        row.DefaultCellStyle.BackColor = Color.Gold;
+                        break;
+                    }
+                }
+
+            }
+        }
+
         private void btnLogout_Click(object sender, EventArgs e)
         {
             this.Close();
@@ -86,8 +107,14 @@ namespace SummitSportsApp
                 fullFilter = categoriesFilter.ToString();
             }
 
+            if (favoritesShown)
+            {
+                fullFilter = fullFilter + favoritesFilter.ToString();
+            }
+
             (dgvItems.DataSource as DataTable).DefaultView.RowFilter = fullFilter;
             dgvItems.ClearSelection();
+            MarkCustomerFavorites();
         }
 
         private void tbxSearch_KeyUp(object sender, KeyEventArgs e)
@@ -106,8 +133,14 @@ namespace SummitSportsApp
                 fullFilter = searchFilter.ToString();
             }
 
+            if (favoritesShown)
+            {
+                fullFilter = fullFilter + favoritesFilter.ToString();
+            }
+
             (dgvItems.DataSource as DataTable).DefaultView.RowFilter = fullFilter;
             dgvItems.ClearSelection();
+            MarkCustomerFavorites();
         }
 
         private void btnReset_Click(object sender, EventArgs e)
@@ -119,8 +152,12 @@ namespace SummitSportsApp
             }
             searchFilter.Clear();
             categoriesFilter.Clear();
-            (dgvItems.DataSource as DataTable).DefaultView.RowFilter = "";
+            favoritesFilter.Clear();
+            favoritesShown = false;
+            btnFavorites.Text = "View Favorites";
+            (dgvItems.DataSource as DataTable).DefaultView.RowFilter = "ItemName Like '%%'";
             dgvItems.ClearSelection();
+            MarkCustomerFavorites();
         }
 
         private void dgvItems_SelectionChanged(object sender, EventArgs e)
@@ -272,6 +309,9 @@ namespace SummitSportsApp
 
             btnRemove.Enabled = true;
             btnCart.Enabled = true;
+
+            DataGridViewRow row = dgvItems.SelectedRows[0];
+            row.DefaultCellStyle.BackColor = Color.Gold;
         }
 
         private void btnRemove_Click(object sender, EventArgs e)
@@ -360,5 +400,39 @@ namespace SummitSportsApp
             Help.ShowHelp(this, hlpHelp.HelpNamespace, HelpNavigator.Topic, "Topic4_Shop.htm");
         }
 
+        private void btnFavorites_Click(object sender, EventArgs e)
+        {
+            if (!favoritesShown)
+            {
+                if (favorites.Count > 0)
+                {
+                    favoritesFilter = new StringBuilder(" And (InventoryID = 0");
+                    foreach (int inventoryID in favorites)
+                    {
+                        favoritesFilter.Append(" OR InventoryID = " + inventoryID);
+                    }
+                    favoritesFilter.Append(")");
+
+                    (dgvItems.DataSource as DataTable).DefaultView.RowFilter = (dgvItems.DataSource as DataTable).DefaultView.RowFilter + favoritesFilter;
+                    MarkCustomerFavorites();
+                    dgvItems.ClearSelection();
+
+                    btnFavorites.Text = "View Full Inventory";
+                    favoritesShown = true;
+                }
+                else
+                {
+                    MessageBox.Show("You have no favorites.");
+                }
+            }
+            else
+            {
+                btnFavorites.Text = "View Favorites";
+                favoritesShown = false;
+
+                tbxSearch_KeyUp(null, null);
+            }
+
+        }
     }
 }

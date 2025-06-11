@@ -10,6 +10,7 @@ using System.Windows.Forms;
 using System.Diagnostics;
 using System.Security.Cryptography.X509Certificates;
 using System.Xml.Linq;
+using System.Runtime.InteropServices;
 
 namespace SummitSportsApp
 {
@@ -333,6 +334,25 @@ namespace SummitSportsApp
         public static List<Category> CategoriesList
         {
             get { return categoriesList; }
+        }
+
+        public static void GetCustomerFavorites(int personID, ref List<int> favorites)
+        {
+            try
+            {
+                command = new SQLiteCommand("Select InventoryID From Favorites Where PersonID = " + personID + ";", connection);
+                SQLiteDataReader reader = command.ExecuteReader();
+                while (reader.Read())
+                {
+                    favorites.Add(reader.GetInt32(0));
+                }
+                reader.Close();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+                throw ex;
+            }
         }
 
         public static void GetCustomerInventory(DataGridView dgv, CheckedListBox clb, Form form)

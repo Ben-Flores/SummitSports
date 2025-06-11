@@ -63,6 +63,7 @@
             this.lblGuest = new System.Windows.Forms.Label();
             this.btnReset = new System.Windows.Forms.Button();
             this.hlpHelp = new System.Windows.Forms.HelpProvider();
+            this.btnFavorites = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.dgvItems)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.pbxCart)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.pbxItem)).BeginInit();
@@ -100,7 +101,7 @@
             this.dgvItems.RowTemplate.Height = 30;
             this.dgvItems.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvItems.Size = new System.Drawing.Size(869, 350);
-            this.dgvItems.TabIndex = 4;
+            this.dgvItems.TabIndex = 5;
             this.dgvItems.TabStop = false;
             this.dgvItems.SelectionChanged += new System.EventHandler(this.dgvItems_SelectionChanged);
             // 
@@ -191,7 +192,7 @@
             this.clbCategories.Location = new System.Drawing.Point(12, 186);
             this.clbCategories.Name = "clbCategories";
             this.clbCategories.Size = new System.Drawing.Size(275, 438);
-            this.clbCategories.TabIndex = 2;
+            this.clbCategories.TabIndex = 3;
             this.clbCategories.SelectedIndexChanged += new System.EventHandler(this.clbCategories_SelectedIndexChanged);
             // 
             // btnLogout
@@ -415,7 +416,7 @@
             this.btnReset.Location = new System.Drawing.Point(12, 630);
             this.btnReset.Name = "btnReset";
             this.btnReset.Size = new System.Drawing.Size(275, 50);
-            this.btnReset.TabIndex = 3;
+            this.btnReset.TabIndex = 4;
             this.btnReset.Text = "Reset Search";
             this.btnReset.UseVisualStyleBackColor = true;
             this.btnReset.Click += new System.EventHandler(this.btnReset_Click);
@@ -424,11 +425,25 @@
             // 
             this.hlpHelp.HelpNamespace = "SummitSportsHelp.chm";
             // 
+            // btnFavorites
+            // 
+            this.btnFavorites.BackColor = System.Drawing.Color.Gold;
+            this.btnFavorites.Font = new System.Drawing.Font("Rockwell", 16F);
+            this.btnFavorites.ForeColor = System.Drawing.Color.Black;
+            this.btnFavorites.Location = new System.Drawing.Point(12, 90);
+            this.btnFavorites.Name = "btnFavorites";
+            this.btnFavorites.Size = new System.Drawing.Size(275, 50);
+            this.btnFavorites.TabIndex = 2;
+            this.btnFavorites.Text = "View Favorites";
+            this.btnFavorites.UseVisualStyleBackColor = false;
+            this.btnFavorites.Click += new System.EventHandler(this.btnFavorites_Click);
+            // 
             // frmShop
             // 
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
             this.BackColor = System.Drawing.Color.DarkGray;
             this.ClientSize = new System.Drawing.Size(1199, 771);
+            this.Controls.Add(this.btnFavorites);
             this.Controls.Add(this.btnReset);
             this.Controls.Add(this.lblGuest);
             this.Controls.Add(this.lblCartQty);
@@ -505,5 +520,6 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn quantity;
         private System.Windows.Forms.DataGridViewTextBoxColumn categoryName;
         private System.Windows.Forms.HelpProvider hlpHelp;
+        private System.Windows.Forms.Button btnFavorites;
     }
 }
