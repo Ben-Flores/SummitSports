@@ -63,6 +63,8 @@
             this.lblGuest = new System.Windows.Forms.Label();
             this.btnReset = new System.Windows.Forms.Button();
             this.hlpHelp = new System.Windows.Forms.HelpProvider();
+            this.btnFavorites = new System.Windows.Forms.Button();
+            this.btnFavorite = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.dgvItems)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.pbxCart)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.pbxItem)).BeginInit();
@@ -100,7 +102,7 @@
             this.dgvItems.RowTemplate.Height = 30;
             this.dgvItems.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvItems.Size = new System.Drawing.Size(869, 350);
-            this.dgvItems.TabIndex = 4;
+            this.dgvItems.TabIndex = 5;
             this.dgvItems.TabStop = false;
             this.dgvItems.SelectionChanged += new System.EventHandler(this.dgvItems_SelectionChanged);
             // 
@@ -191,7 +193,7 @@
             this.clbCategories.Location = new System.Drawing.Point(12, 186);
             this.clbCategories.Name = "clbCategories";
             this.clbCategories.Size = new System.Drawing.Size(275, 438);
-            this.clbCategories.TabIndex = 2;
+            this.clbCategories.TabIndex = 3;
             this.clbCategories.SelectedIndexChanged += new System.EventHandler(this.clbCategories_SelectedIndexChanged);
             // 
             // btnLogout
@@ -225,7 +227,7 @@
             this.btnCart.Location = new System.Drawing.Point(1012, 709);
             this.btnCart.Name = "btnCart";
             this.btnCart.Size = new System.Drawing.Size(175, 50);
-            this.btnCart.TabIndex = 9;
+            this.btnCart.TabIndex = 10;
             this.btnCart.Text = "Go to Cart ▶";
             this.btnCart.UseVisualStyleBackColor = true;
             this.btnCart.Click += new System.EventHandler(this.btnCart_Click);
@@ -236,7 +238,7 @@
             this.btnAdd.ForeColor = System.Drawing.Color.Black;
             this.btnAdd.Location = new System.Drawing.Point(318, 709);
             this.btnAdd.Name = "btnAdd";
-            this.btnAdd.Size = new System.Drawing.Size(289, 50);
+            this.btnAdd.Size = new System.Drawing.Size(230, 50);
             this.btnAdd.TabIndex = 7;
             this.btnAdd.Text = "Add to Cart";
             this.btnAdd.UseVisualStyleBackColor = true;
@@ -246,7 +248,7 @@
             // 
             this.btnRemove.Enabled = false;
             this.btnRemove.ForeColor = System.Drawing.Color.Black;
-            this.btnRemove.Location = new System.Drawing.Point(613, 709);
+            this.btnRemove.Location = new System.Drawing.Point(554, 709);
             this.btnRemove.Name = "btnRemove";
             this.btnRemove.Size = new System.Drawing.Size(230, 50);
             this.btnRemove.TabIndex = 8;
@@ -415,7 +417,7 @@
             this.btnReset.Location = new System.Drawing.Point(12, 630);
             this.btnReset.Name = "btnReset";
             this.btnReset.Size = new System.Drawing.Size(275, 50);
-            this.btnReset.TabIndex = 3;
+            this.btnReset.TabIndex = 4;
             this.btnReset.Text = "Reset Search";
             this.btnReset.UseVisualStyleBackColor = true;
             this.btnReset.Click += new System.EventHandler(this.btnReset_Click);
@@ -424,11 +426,39 @@
             // 
             this.hlpHelp.HelpNamespace = "SummitSportsHelp.chm";
             // 
+            // btnFavorites
+            // 
+            this.btnFavorites.BackColor = System.Drawing.Color.Gold;
+            this.btnFavorites.Font = new System.Drawing.Font("Rockwell", 16F);
+            this.btnFavorites.ForeColor = System.Drawing.Color.Black;
+            this.btnFavorites.Location = new System.Drawing.Point(12, 90);
+            this.btnFavorites.Name = "btnFavorites";
+            this.btnFavorites.Size = new System.Drawing.Size(275, 50);
+            this.btnFavorites.TabIndex = 2;
+            this.btnFavorites.Text = "View Favorites";
+            this.btnFavorites.UseVisualStyleBackColor = false;
+            this.btnFavorites.Click += new System.EventHandler(this.btnFavorites_Click);
+            // 
+            // btnFavorite
+            // 
+            this.btnFavorite.Enabled = false;
+            this.btnFavorite.Font = new System.Drawing.Font("Rockwell", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnFavorite.ForeColor = System.Drawing.Color.Black;
+            this.btnFavorite.Location = new System.Drawing.Point(790, 709);
+            this.btnFavorite.Name = "btnFavorite";
+            this.btnFavorite.Size = new System.Drawing.Size(50, 50);
+            this.btnFavorite.TabIndex = 9;
+            this.btnFavorite.Text = "★";
+            this.btnFavorite.UseVisualStyleBackColor = true;
+            this.btnFavorite.Click += new System.EventHandler(this.btnFavorite_Click);
+            // 
             // frmShop
             // 
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
             this.BackColor = System.Drawing.Color.DarkGray;
             this.ClientSize = new System.Drawing.Size(1199, 771);
+            this.Controls.Add(this.btnFavorite);
+            this.Controls.Add(this.btnFavorites);
             this.Controls.Add(this.btnReset);
             this.Controls.Add(this.lblGuest);
             this.Controls.Add(this.lblCartQty);
@@ -505,5 +535,7 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn quantity;
         private System.Windows.Forms.DataGridViewTextBoxColumn categoryName;
         private System.Windows.Forms.HelpProvider hlpHelp;
+        private System.Windows.Forms.Button btnFavorites;
+        private System.Windows.Forms.Button btnFavorite;
     }
 }
