@@ -54,6 +54,7 @@
             this.btnCustomer = new System.Windows.Forms.Button();
             this.btnHelp = new System.Windows.Forms.Button();
             this.hlpHelp = new System.Windows.Forms.HelpProvider();
+            this.btnFavorites = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.dgvCustomers)).BeginInit();
             this.SuspendLayout();
             // 
@@ -311,11 +312,22 @@
             // 
             this.hlpHelp.HelpNamespace = "SummitSportsManagerHelp.chm";
             // 
+            // btnFavorites
+            // 
+            this.btnFavorites.Location = new System.Drawing.Point(346, 160);
+            this.btnFavorites.Name = "btnFavorites";
+            this.btnFavorites.Size = new System.Drawing.Size(300, 50);
+            this.btnFavorites.TabIndex = 52;
+            this.btnFavorites.Text = "Favorites Information";
+            this.btnFavorites.UseVisualStyleBackColor = true;
+            this.btnFavorites.Click += new System.EventHandler(this.btnFavorites_Click);
+            // 
             // frmReports
             // 
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
             this.BackColor = System.Drawing.Color.DarkGray;
             this.ClientSize = new System.Drawing.Size(800, 531);
+            this.Controls.Add(this.btnFavorites);
             this.Controls.Add(this.btnHelp);
             this.Controls.Add(this.btnEmployee);
             this.Controls.Add(this.btnCustomer);
@@ -374,5 +386,6 @@
         private System.Windows.Forms.Button btnCustomer;
         private System.Windows.Forms.Button btnHelp;
         private System.Windows.Forms.HelpProvider hlpHelp;
+        private System.Windows.Forms.Button btnFavorites;
     }
 }

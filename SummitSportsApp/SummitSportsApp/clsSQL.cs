@@ -370,7 +370,7 @@ namespace SummitSportsApp
             catch (Exception ex)
             {
                 Debug.WriteLine(ex.Message);
-                MessageBox.Show("Unable to add item to favorites.\nSorry, please try again later.", "Error Registering Account", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Unable to add item to favorites.\nSorry, please try again later.", "Error Adding Favorites", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
         }
@@ -389,7 +389,7 @@ namespace SummitSportsApp
             catch (Exception ex)
             {
                 Debug.WriteLine(ex.Message);
-                MessageBox.Show("Unable to remove item from favorites.\nSorry, please try again later.", "Error Registering Account", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Unable to remove item from favorites.\nSorry, please try again later.", "Error Removing Favorites", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
         }
@@ -776,6 +776,25 @@ namespace SummitSportsApp
             {
                 Debug.WriteLine(ex.Message);
                 MessageBox.Show("Unable to get employees.\nSorry, please try again later.", "Employee Request Unsuccessful", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+        }
+
+        public static bool GetFavoritesRep()
+        {
+            try
+            {
+                dataAdapter = new SQLiteDataAdapter();
+                dataTable = new DataTable();
+                command = new SQLiteCommand("Select Count(f.InventoryID) as Count, i.InventoryID, ItemName, i.CategoryID, CategoryName, RetailPrice, Cost, Quantity, RestockThreshold, Discontinued From Favorites as f Join Inventory as i On f.InventoryID = i.InventoryID Join Categories as c On i.CategoryID = c.CategoryID Where (Discontinued = 0 OR Discontinued Is Null) Group By f.InventoryID Order By Count Desc, c.CategoryID, i.InventoryID, ItemName;", connection);
+                dataAdapter.SelectCommand = command;
+                dataAdapter.Fill(dataTable);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+                MessageBox.Show("Unable to get favorites.\nSorry, please try again later.", "Favorites Request Unsuccessful", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
         }
