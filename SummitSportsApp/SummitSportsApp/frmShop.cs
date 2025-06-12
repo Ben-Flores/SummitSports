@@ -45,6 +45,7 @@ namespace SummitSportsApp
             clsSQL.GetCustomerInventory(dgvItems, clbCategories, this);
             btnAdd.Visible = false;
             btnRemove.Visible = false;
+            btnFavorite.Visible = false;
             lblGuest.Visible = true;
             frmCart.InventoryIDs.Clear();
             frmCart.Quantities.Clear();
@@ -168,6 +169,17 @@ namespace SummitSportsApp
                 // MessageBox.Show(dgvItems.SelectedRows[0].Cells["InventoryID"].Value.GetType().ToString());
                 int id = Convert.ToInt32(dgvItems.SelectedRows[0].Cells["InventoryID"].Value);
                 DataRow[] result =  clsSQL.DataTable.Select("InventoryID = " + id);
+                btnFavorite.Enabled = true;
+                if (favorites.Contains(id))
+                {
+                    btnFavorite.BackColor = Color.Gold;
+                    btnFavorite.ForeColor = Color.White;
+                }
+                else
+                {
+                    btnFavorite.BackColor = Color.White;
+                    btnFavorite.ForeColor = Color.Black;
+                }
                 foreach (var row in result)
                 {
                     lblItemName.Text = (string)row["ItemName"];
@@ -234,6 +246,9 @@ namespace SummitSportsApp
                 pbxItem.Image = Resources.iconNormal;
                 btnAdd.Enabled = false;
                 btnRemove.Enabled = false;
+                btnFavorite.Enabled = false;
+                btnFavorite.BackColor = Color.White;
+                btnFavorite.ForeColor = Color.Black;
             }
         }
 
@@ -433,6 +448,61 @@ namespace SummitSportsApp
                 tbxSearch_KeyUp(null, null);
             }
 
+        }
+
+        private void btnFavorite_Click(object sender, EventArgs e)
+        {
+            int id = Convert.ToInt32(dgvItems.SelectedRows[0].Cells["InventoryID"].Value);
+            if (favorites.Contains(id)) // is currently favorite
+            {
+                if (clsSQL.RemoveFavorite(personID, id)) // if true it means db action succeeded
+                {
+                    clsSQL.GetCustomerFavorites(personID, ref favorites);
+                    //MarkCustomerFavorites();
+                    foreach (DataGridViewRow row in dgvItems.Rows)
+                    {
+                        if (Convert.ToInt32(row.Cells["InventoryID"].Value) == id)
+                        {
+                            row.DefaultCellStyle.BackColor = Color.White;
+                            break;
+                        }
+                    }
+                    btnFavorite.BackColor = Color.White;
+                    btnFavorite.ForeColor = Color.Black;
+
+                    if (favoritesShown)
+                    {
+                        if (favorites.Count > 0)
+                        {
+                            favoritesFilter = new StringBuilder(" And (InventoryID = 0");
+                            foreach (int inventoryID in favorites)
+                            {
+                                favoritesFilter.Append(" OR InventoryID = " + inventoryID);
+                            }
+                            favoritesFilter.Append(")");
+
+                            (dgvItems.DataSource as DataTable).DefaultView.RowFilter = (dgvItems.DataSource as DataTable).DefaultView.RowFilter + favoritesFilter;
+                            MarkCustomerFavorites();
+                            dgvItems.ClearSelection();
+                        }
+                        else
+                        {
+                            MessageBox.Show("You have no favorites.");
+                            btnFavorites_Click(null, null);
+                        }
+                    }
+                }
+            }
+            else // is not a favorite
+            {
+                if (clsSQL.AddFavorite(personID, id))
+                {
+                    clsSQL.GetCustomerFavorites(personID, ref favorites);
+                    MarkCustomerFavorites();
+                    btnFavorite.BackColor = Color.Gold;
+                    btnFavorite.ForeColor = Color.White;
+                }
+            }
         }
     }
 }

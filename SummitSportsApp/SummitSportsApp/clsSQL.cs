@@ -340,6 +340,7 @@ namespace SummitSportsApp
         {
             try
             {
+                favorites.Clear();
                 command = new SQLiteCommand("Select InventoryID From Favorites Where PersonID = " + personID + ";", connection);
                 SQLiteDataReader reader = command.ExecuteReader();
                 while (reader.Read())
@@ -352,6 +353,44 @@ namespace SummitSportsApp
             {
                 Debug.WriteLine(ex.Message);
                 throw ex;
+            }
+        }
+
+        public static bool AddFavorite (int personID, int favoriteID)
+        {
+            try
+            {
+                OpenConnection();
+                string cmd = "Insert Into Favorites (PersonID, InventoryID) Values (" + personID + ", " + favoriteID + ");";
+                command = new SQLiteCommand(cmd, connection);
+                command.ExecuteNonQuery();
+                CloseConnection();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+                MessageBox.Show("Unable to add item to favorites.\nSorry, please try again later.", "Error Registering Account", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+        }
+
+        public static bool RemoveFavorite (int personID, int inventoryID)
+        {
+            try
+            {
+                OpenConnection();
+                string cmd = "Delete From Favorites Where PersonID = " + personID + " And InventoryID = " + inventoryID + ";";
+                command = new SQLiteCommand(cmd, connection);
+                command.ExecuteNonQuery();
+                CloseConnection();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+                MessageBox.Show("Unable to remove item from favorites.\nSorry, please try again later.", "Error Registering Account", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
             }
         }
 
