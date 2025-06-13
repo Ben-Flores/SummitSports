@@ -11,12 +11,15 @@ using System.Diagnostics;
 using System.Security.Cryptography.X509Certificates;
 using System.Xml.Linq;
 using System.Runtime.InteropServices;
+using System.IO;
 
 namespace SummitSportsApp
 {
     internal class clsSQL
     {
-        private const string CONNECTION_STRING = @"Data Source=inew233x.db;Version=3";
+        private static string installPath = Path.Combine(Application.StartupPath, "inew233x.db");
+        private static string targetPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Summit Sports\\inew233x.db");
+        private static string CONNECTION_STRING = "Data Source=" + targetPath + ";Version=3";
         private static SQLiteConnection connection;
         private static SQLiteCommand command;
         private static SQLiteDataAdapter dataAdapter;
@@ -38,6 +41,24 @@ namespace SummitSportsApp
 
         public static bool OpenConnection()
         {
+            //Debug.WriteLine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Summit Sports").ToString());
+            if (!Directory.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Summit Sports")))
+            {
+                Directory.CreateDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Summit Sports"));
+            }
+            if (!File.Exists(targetPath))
+            {
+                try
+                {
+                    File.Copy(installPath, targetPath);
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine(ex.Message);
+                    MessageBox.Show("Database installation unsuccessful\nSorry, please try again later.", "Error Installing Database", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return false;
+                }
+            }
             try
             {
                 connection = new SQLiteConnection(CONNECTION_STRING);
@@ -370,6 +391,7 @@ namespace SummitSportsApp
             catch (Exception ex)
             {
                 Debug.WriteLine(ex.Message);
+                MessageBox.Show(ex.Message);
                 MessageBox.Show("Unable to add item to favorites.\nSorry, please try again later.", "Error Adding Favorites", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
@@ -389,6 +411,7 @@ namespace SummitSportsApp
             catch (Exception ex)
             {
                 Debug.WriteLine(ex.Message);
+                MessageBox.Show(ex.Message);
                 MessageBox.Show("Unable to remove item from favorites.\nSorry, please try again later.", "Error Removing Favorites", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
