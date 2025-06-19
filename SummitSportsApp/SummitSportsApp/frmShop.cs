@@ -326,7 +326,7 @@ namespace SummitSportsApp
             btnCart.Enabled = true;
 
             DataGridViewRow row = dgvItems.SelectedRows[0];
-            row.DefaultCellStyle.BackColor = Color.Gold;
+            //row.DefaultCellStyle.BackColor = Color.Gold;
         }
 
         private void btnRemove_Click(object sender, EventArgs e)
@@ -405,9 +405,12 @@ namespace SummitSportsApp
 
         public void ResetShop()
         {
+            clsSQL.GetCustomerFavorites(personID, ref favorites);
             clsSQL.GetCustomerInventory(dgvItems, clbCategories, this);
+            MarkCustomerFavorites();
             dgvItems.ClearSelection();
             ReloadCartItems();
+            tbxSearch_KeyUp(null, null);
         }
 
         private void btnHelp_Click(object sender, EventArgs e)

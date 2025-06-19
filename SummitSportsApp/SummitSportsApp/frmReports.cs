@@ -187,5 +187,14 @@ namespace SummitSportsApp
             (dgvCustomers.DataSource as DataTable).DefaultView.RowFilter = "";
             dgvCustomers.ClearSelection();
         }
+
+        private void btnFavorites_Click(object sender, EventArgs e)
+        {
+            if (clsSQL.GetFavoritesRep())
+            {
+                clsHTML.ClearReport();
+                clsHTML.PrintReport(clsHTML.GenerateFavoritesReport("Favorites Info"));
+            }
+        }
     }
 }

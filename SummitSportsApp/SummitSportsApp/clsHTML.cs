@@ -206,6 +206,67 @@ namespace SummitSportsApp
             return html;
         }
 
+        public static StringBuilder GenerateFavoritesReport(string title)
+        {
+            css.AppendLine("<style>");
+            css.AppendLine("body {margin: auto; padding-top: 20; font-family: rockwell; text-align:center; max-width: 1500; background-color:DimGray}");
+            css.AppendLine("table {margin: auto; width: 100%; border: 3px solid black; border-collapse: collapse}");
+            css.AppendLine("td, th {background-color: gainsboro; padding: 5px; text-align:right; font-weight: bold; border: 3px solid black; border-collapse: collapse}");
+            css.AppendLine("th {font-size: 20}");
+            css.AppendLine("#left {text-align:left}");
+            css.AppendLine("h1 {}");
+            css.AppendLine("h2 {text-align:left}");
+            css.AppendLine("h3 {text-align:right}");
+            css.AppendLine("#gainsboro {color: gainsboro; font-size: 24}");
+            css.AppendLine("</style>");
+
+            html.AppendLine("<html>");
+            html.AppendLine($"<head>{css}<title>{title}</title></head>");
+            html.AppendLine("<body>");
+            html.AppendLine($"<h1>{title}<br>" + DateTime.Now + "</h1>");
+            //html.AppendLine($"<h3>Your Receipt - " + DateTime.Now + "</h3>");
+
+            html.AppendLine("<table>");
+            html.AppendLine("<tr><th id=\"left\">Times Favorited</th><th id=\"left\">ID</th><th id=\"left\">Item</th><th id=\"left\">Category</th><th>Price</th><th>Cost</th><th>Quantity</th><th>Threshold</th></tr>");
+            html.AppendLine("<tr><td colspan=8></td></tr>");
+
+            int count;
+            int id;
+            string name;
+            string category;
+            decimal price;
+            decimal cost;
+            int qty;
+            int thr;
+
+            for (int i = 0; i < clsSQL.DataTable.Rows.Count; i++)
+            {
+                DataRow result = clsSQL.DataTable.Rows[i];
+
+                count = Convert.ToInt32(result["Count"]);
+                id = Convert.ToInt32(result["InventoryID"]);
+                name = result["ItemName"].ToString();
+                category = result["CategoryName"].ToString();
+                price = Convert.ToDecimal(result["RetailPrice"]);
+                cost = Convert.ToDecimal(result["Cost"]);
+                qty = Convert.ToInt32(result["Quantity"]);
+                thr = Convert.ToInt32(result["RestockThreshold"]);
+
+                html.Append("<tr>");
+                html.Append($"<td id=\"left\">{count}</td>");
+                html.Append($"<td id=\"left\">{id}</td>");
+                html.Append($"<td id=\"left\">{name}</td>");
+                html.Append($"<td id=\"left\">{category}</td>");
+                html.Append($"<td>{price.ToString("C")}</td>");
+                html.Append($"<td>{cost.ToString("C")}</td>");
+                html.Append($"<td>{qty}</td>");
+                html.Append($"<td>{thr}</td>");
+                html.Append("</tr>");
+            }
+            html.AppendLine("</body></html>");
+            return html;
+        }
+
         public static StringBuilder GenerateUserReport(string title)
         {
             css.AppendLine("<style>");
