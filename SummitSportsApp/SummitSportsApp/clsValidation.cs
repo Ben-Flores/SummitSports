@@ -139,7 +139,7 @@ namespace SummitSportsApp
                 user.Focus();
                 return false;
             }
-            else if (clsSQL.VerifyUser(user.Text, "checkUnique", false, errorLabel, ref x) != 0)
+            else if (clsSQL.VerifyUser(user.Text) != 0)
             {
                 errorLabel.Text = "Username is taken. Please use a different one.";
                 //MessageBox.Show("That username is already taken.\nSorry, please enter a different username.", "Username Unavailable", MessageBoxButtons.OK, MessageBoxIcon.Warning);
