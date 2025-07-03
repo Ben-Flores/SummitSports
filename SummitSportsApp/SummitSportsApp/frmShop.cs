@@ -10,6 +10,8 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using SummitSportsApp.Utils;
+using System.Threading;
+using System.Diagnostics;
 
 namespace SummitSportsApp
 {
@@ -203,11 +205,14 @@ namespace SummitSportsApp
                     }
                     if (row["ItemImage"] != DBNull.Value)
                     {
-                        using (MemoryStream ms = new MemoryStream((byte[])row["ItemImage"]))
-                        {
-                            Image image = Image.FromStream(ms);
-                            pbxItem.Image = image;
-                        }
+                        Thread renderer = new Thread(() => LoadImage(row));
+                        renderer.Start();
+
+                        //using (MemoryStream ms = new MemoryStream((byte[])row["ItemImage"]))
+                        //{
+                        //    Image image = Image.FromStream(ms);
+                        //    pbxItem.Image = image;
+                        //}
                     }
                     else
                     {
@@ -506,6 +511,20 @@ namespace SummitSportsApp
                     btnFavorite.BackColor = Color.Gold;
                     btnFavorite.ForeColor = Color.White;
                 }
+            }
+        }
+
+        private void LoadImage(DataRow row)
+        {
+            using (MemoryStream ms = new MemoryStream((byte[])row["ItemImage"]))
+            {
+                Image image = Image.FromStream(ms);
+                pbxItem.Image = image;
+                if (dgvItems.SelectedRows.Count <= 0)
+                {
+                    pbxItem.Image = Resources.iconNormal;
+                }
+                Debug.WriteLine("Renderer thread finished.");
             }
         }
     }

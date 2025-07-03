@@ -114,6 +114,7 @@ namespace SummitSportsApp.Utils
                     writer.WriteLine(html);
                 }
                 Process.Start(path + "\\" + filename + " - Receipt.html");
+                Debug.WriteLine("Printer thread complete");
             }
             catch (Exception ex)
             {
@@ -139,6 +140,7 @@ namespace SummitSportsApp.Utils
                     writer.WriteLine(html);
                 }
                 Process.Start(path + "\\" + filename + " - Report.html");
+                Debug.WriteLine("Printer thread finished.");
             }
             catch (Exception ex)
             {

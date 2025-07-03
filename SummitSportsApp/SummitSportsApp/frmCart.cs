@@ -11,6 +11,7 @@ using System.Windows.Forms;
 using System.Xml.Linq;
 using SummitSportsApp.DBObjects;
 using SummitSportsApp.Utils;
+using System.Threading;
 
 namespace SummitSportsApp
 {
@@ -354,7 +355,9 @@ namespace SummitSportsApp
                     if (clsSQL.InsertOrder(order, ref orderID))
                     {
                         clsHTML.ClearReport();
-                        clsHTML.PrintReceipt(clsHTML.GenerateReceipt(order, orderID));
+                        StringBuilder html = clsHTML.GenerateReceipt(order, orderID);
+                        Thread printer = new Thread(() => clsHTML.PrintReceipt(html));
+                        printer.Start();
 
                         inventoryIDs.Clear();
                         quantities.Clear();
@@ -362,6 +365,7 @@ namespace SummitSportsApp
                         potentialCartDiscount = null;
                         parentForm.ResetShop();
                         this.Close();
+                        Debug.WriteLine("Shop reset complete.");
                     }
                 }
             }
