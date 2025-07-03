@@ -12,8 +12,9 @@ using System.Security.Cryptography.X509Certificates;
 using System.Xml.Linq;
 using System.Runtime.InteropServices;
 using System.IO;
+using SummitSportsApp.DBObjects;
 
-namespace SummitSportsApp
+namespace SummitSportsApp.Utils
 {
     internal class clsSQL
     {

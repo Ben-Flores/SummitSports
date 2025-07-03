@@ -74,7 +74,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Discount.cs" />
+    <Compile Include="DBObjects\Discount.cs" />
     <Compile Include="frmReports.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -117,9 +117,9 @@
     <Compile Include="frmManagerLaunchpad.Designer.cs">
       <DependentUpon>frmManagerLaunchpad.cs</DependentUpon>
     </Compile>
-    <Compile Include="Order.cs" />
-    <Compile Include="Category.cs" />
-    <Compile Include="clsHTML.cs" />
+    <Compile Include="DBObjects\Order.cs" />
+    <Compile Include="DBObjects\Category.cs" />
+    <Compile Include="Utils\clsHTML.cs" />
     <Compile Include="frmCheckout.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -144,9 +144,9 @@
     <Compile Include="frmNewPassword.Designer.cs">
       <DependentUpon>frmNewPassword.cs</DependentUpon>
     </Compile>
-    <Compile Include="NewUser.cs" />
-    <Compile Include="clsSQL.cs" />
-    <Compile Include="clsValidation.cs" />
+    <Compile Include="DBObjects\NewUser.cs" />
+    <Compile Include="Utils\clsSQL.cs" />
+    <Compile Include="Utils\clsValidation.cs" />
     <Compile Include="frmReset.cs">
       <SubType>Form</SubType>
     </Compile>

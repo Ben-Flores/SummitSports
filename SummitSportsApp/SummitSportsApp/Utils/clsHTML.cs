@@ -9,9 +9,10 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using SummitSportsApp.DBObjects;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.Tab;
 
-namespace SummitSportsApp
+namespace SummitSportsApp.Utils
 {
     internal class clsHTML
     {

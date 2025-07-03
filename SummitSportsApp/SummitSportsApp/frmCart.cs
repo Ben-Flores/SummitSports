@@ -9,6 +9,8 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Xml.Linq;
+using SummitSportsApp.DBObjects;
+using SummitSportsApp.Utils;
 
 namespace SummitSportsApp
 {
