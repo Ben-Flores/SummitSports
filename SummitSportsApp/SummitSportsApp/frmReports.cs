@@ -8,6 +8,8 @@ using System.Runtime.Remoting.Metadata.W3cXsd2001;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using SummitSportsApp.Utils;
+using System.Threading;
 
 namespace SummitSportsApp
 {
@@ -46,7 +48,8 @@ namespace SummitSportsApp
             if (clsSQL.GetAvailableInventory())
             {
                 clsHTML.ClearReport();
-                clsHTML.PrintReport(clsHTML.GenerateInventoryReport("Available Inventory"));
+                Thread printer = new Thread(() => clsHTML.PrintReport(clsHTML.GenerateInventoryReport("Available Inventory")));
+                printer.Start();
             }
         }
 
@@ -55,7 +58,8 @@ namespace SummitSportsApp
             if (clsSQL.GetInventory())
             {
                 clsHTML.ClearReport();
-                clsHTML.PrintReport(clsHTML.GenerateInventoryReport("All Inventory"));
+                Thread printer = new Thread(() => clsHTML.PrintReport(clsHTML.GenerateInventoryReport("All Inventory")));
+                printer.Start();
             }
         }
 
@@ -64,7 +68,8 @@ namespace SummitSportsApp
             if (clsSQL.GetRestockInventory())
             {
                 clsHTML.ClearReport();
-                clsHTML.PrintReport(clsHTML.GenerateInventoryReport("Pending Restock"));
+                Thread printer = new Thread(() => clsHTML.PrintReport(clsHTML.GenerateInventoryReport("Pending Restock")));
+                printer.Start();
             }
         }
 
@@ -78,7 +83,8 @@ namespace SummitSportsApp
                 if (clsSQL.GetSales(startdate, stopdate))
                 {
                     clsHTML.ClearReport();
-                    clsHTML.PrintReport(clsHTML.GenerateSalesReport("Daily Sales", startdate, stopdate));
+                    Thread printer = new Thread(() => clsHTML.PrintReport(clsHTML.GenerateSalesReport("Daily Sales", startdate, stopdate)));
+                    printer.Start();
                 }
             }
             else
@@ -86,7 +92,8 @@ namespace SummitSportsApp
                 if (clsSQL.GetSales(startdate, stopdate, personID))
                 {
                     clsHTML.ClearReport();
-                    clsHTML.PrintReport(clsHTML.GenerateSalesReport("Daily Sales", startdate, stopdate));
+                    Thread printer = new Thread(() => clsHTML.PrintReport(clsHTML.GenerateSalesReport("Daily Sales", startdate, stopdate)));
+                    printer.Start();
                 }
             }
         }
@@ -101,7 +108,8 @@ namespace SummitSportsApp
                 if (clsSQL.GetSales(startdate, stopdate))
                 {
                     clsHTML.ClearReport();
-                    clsHTML.PrintReport(clsHTML.GenerateSalesReport("Weekly Sales", startdate, stopdate));
+                    Thread printer = new Thread(() => clsHTML.PrintReport(clsHTML.GenerateSalesReport("Weekly Sales", startdate, stopdate)));
+                    printer.Start();
                 }
             }
             else
@@ -109,7 +117,8 @@ namespace SummitSportsApp
                 if (clsSQL.GetSales(startdate, stopdate, personID))
                 {
                     clsHTML.ClearReport();
-                    clsHTML.PrintReport(clsHTML.GenerateSalesReport("Weekly Sales", startdate, stopdate));
+                    Thread printer = new Thread(() => clsHTML.PrintReport(clsHTML.GenerateSalesReport("Weekly Sales", startdate, stopdate)));
+                    printer.Start();
                 }
             }
         }
@@ -124,7 +133,8 @@ namespace SummitSportsApp
                 if (clsSQL.GetSales(startdate, stopdate))
                 {
                     clsHTML.ClearReport();
-                    clsHTML.PrintReport(clsHTML.GenerateSalesReport("Monthly Sales", startdate, stopdate));
+                    Thread printer = new Thread(() => clsHTML.PrintReport(clsHTML.GenerateSalesReport("Monthly Sales", startdate, stopdate)));
+                    printer.Start();
                 }
             }
             else
@@ -132,7 +142,8 @@ namespace SummitSportsApp
                 if (clsSQL.GetSales(startdate, stopdate, personID))
                 {
                     clsHTML.ClearReport();
-                    clsHTML.PrintReport(clsHTML.GenerateSalesReport("Monthly Sales", startdate, stopdate));
+                    Thread printer = new Thread(() => clsHTML.PrintReport(clsHTML.GenerateSalesReport("Monthly Sales", startdate, stopdate)));
+                    printer.Start();
                 }
             }
         }
@@ -142,7 +153,8 @@ namespace SummitSportsApp
             if (clsSQL.GetCustomersRep())
             {
                 clsHTML.ClearReport();
-                clsHTML.PrintReport(clsHTML.GenerateUserReport("Customer Info"));
+                Thread printer = new Thread(() => clsHTML.PrintReport(clsHTML.GenerateUserReport("Customer Info")));
+                printer.Start();
             }
         }
 
@@ -151,7 +163,8 @@ namespace SummitSportsApp
             if (clsSQL.GetEmployeesRep())
             {
                 clsHTML.ClearReport();
-                clsHTML.PrintReport(clsHTML.GenerateUserReport("Employee/Manager Info"));
+                Thread printer = new Thread(() => clsHTML.PrintReport(clsHTML.GenerateUserReport("Employee/Manager Info")));
+                printer.Start();
             }
         }
 
@@ -193,7 +206,8 @@ namespace SummitSportsApp
             if (clsSQL.GetFavoritesRep())
             {
                 clsHTML.ClearReport();
-                clsHTML.PrintReport(clsHTML.GenerateFavoritesReport("Favorites Info"));
+                Thread printer = new Thread(() => clsHTML.PrintReport(clsHTML.GenerateFavoritesReport("Favorites Info")));
+                printer.Start();
             }
         }
     }

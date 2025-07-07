@@ -12,13 +12,15 @@ using System.Security.Cryptography.X509Certificates;
 using System.Xml.Linq;
 using System.Runtime.InteropServices;
 using System.IO;
+using SummitSportsApp.DBObjects;
 
-namespace SummitSportsApp
+namespace SummitSportsApp.Utils
 {
     internal class clsSQL
     {
         private static string installPath = Path.Combine(Application.StartupPath, "inew233x.db");
         private static string targetPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Summit Sports\\inew233x.db");
+        private static string targetFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Summit Sports");
         private static string CONNECTION_STRING = "Data Source=" + targetPath + ";Version=3";
         private static SQLiteConnection connection;
         private static SQLiteCommand command;
@@ -41,10 +43,9 @@ namespace SummitSportsApp
 
         public static bool OpenConnection()
         {
-            //Debug.WriteLine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Summit Sports").ToString());
-            if (!Directory.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Summit Sports")))
+            if (!Directory.Exists(targetFolder))
             {
-                Directory.CreateDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Summit Sports"));
+                Directory.CreateDirectory(targetFolder);
             }
             if (!File.Exists(targetPath))
             {
@@ -69,7 +70,7 @@ namespace SummitSportsApp
             catch (Exception ex)
             {
                 Debug.WriteLine(ex.Message);
-                MessageBox.Show(ex.Message);
+                // MessageBox.Show(ex.Message);
                 MessageBox.Show("Database connection unsuccessful\nSorry, please try again later.", "Error Opening Database Connection", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
@@ -102,16 +103,13 @@ namespace SummitSportsApp
 
         #region logon
 
-        public static int VerifyUser(string user, string pass, bool verifyPass, Label lblError, ref int personID)
+        public static int VerifyUser(string user, string pass, Label lblError, ref int personID) // used for login
         {
             try
             {
                 dataAdapter = new SQLiteDataAdapter();
                 dataTable = new DataTable();
-                if (verifyPass)
-                    command = new SQLiteCommand("Select LogonName, Password, PositionID, PersonID From " + SCHEMA_NAME + "Logon Where (AccountDisabled = 0 OR AccountDisabled Is Null) AND (AccountDeleted = 0 OR AccountDeleted Is Null)", connection);
-                else
-                    command = new SQLiteCommand("Select LogonName From " + SCHEMA_NAME + "Logon Where (AccountDisabled = 0 OR AccountDisabled Is Null) AND (AccountDeleted = 0 OR AccountDeleted Is Null)", connection);
+                command = new SQLiteCommand("Select LogonName, Password, PositionID, PersonID From " + SCHEMA_NAME + "Logon Where (AccountDisabled = 0 OR AccountDisabled Is Null) AND (AccountDeleted = 0 OR AccountDeleted Is Null)", connection);
                 dataAdapter.SelectCommand = command;
                 dataAdapter.Fill(dataTable);
 
@@ -120,33 +118,75 @@ namespace SummitSportsApp
                     DataRow row = dataTable.Rows[i];
                     if (row["LogonName"].ToString().ToLower() == user.ToLower())
                     {
-                        if (verifyPass)
+                        if (row["Password"].ToString() == pass)
                         {
-                            if (row["Password"].ToString() == pass)
-                            {
-                                personID = Convert.ToInt32(row["PersonID"]);
-                                return Convert.ToInt32(row["PositionID"]);
-                            }
-                            else
-                            {
-                                lblError.Text = "Incorrect password.";
-                                //MessageBox.Show("Incorrect password.", "Login Unsuccessful", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
-                                return 0;
-                            }
+                            personID = Convert.ToInt32(row["PersonID"]);
+                            return Convert.ToInt32(row["PositionID"]);
                         }
                         else
                         {
-                            return 1;
+                            lblError.Text = "Incorrect password.";
+                            //MessageBox.Show("Incorrect password.", "Login Unsuccessful", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                            return 0;
                         }
                     }
-                    else
+                }
+                lblError.Text = "Username not found.";
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+                MessageBox.Show("Unable to verify credentials.\nSorry, please try again later.", "Error Logging In", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return 0;
+            }
+        }
+
+        public static int VerifyUser(string user, Label lblError) // used for checking if username exists for password reset
+        {
+            try
+            {
+                dataAdapter = new SQLiteDataAdapter();
+                dataTable = new DataTable();
+                command = new SQLiteCommand("Select LogonName From " + SCHEMA_NAME + "Logon Where (AccountDisabled = 0 OR AccountDisabled Is Null) AND (AccountDeleted = 0 OR AccountDeleted Is Null)", connection);
+                dataAdapter.SelectCommand = command;
+                dataAdapter.Fill(dataTable);
+
+                for (int i = 0; i < dataTable.Rows.Count; i++)
+                {
+                    DataRow row = dataTable.Rows[i];
+                    if (row["LogonName"].ToString().ToLower() == user.ToLower())
                     {
-                        if (i == dataTable.Rows.Count - 1 && pass != "checkUnique") 
-                        {
-                            lblError.Text = "Username not found.";
-                            //MessageBox.Show("Username not found.", "Login Unsuccessful", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
-                            //return false;
-                        }
+                        return 1;
+                    }
+                }
+                lblError.Text = "Username not found.";
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+                MessageBox.Show("Unable to verify credentials.\nSorry, please try again later.", "Error Logging In", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return 0;
+            }
+        }
+
+        public static int VerifyUser(string user) // used for validating new username
+        {
+            try
+            {
+                dataAdapter = new SQLiteDataAdapter();
+                dataTable = new DataTable();
+                command = new SQLiteCommand("Select LogonName From " + SCHEMA_NAME + "Logon Where (AccountDisabled = 0 OR AccountDisabled Is Null) AND (AccountDeleted = 0 OR AccountDeleted Is Null)", connection);
+                dataAdapter.SelectCommand = command;
+                dataAdapter.Fill(dataTable);
+
+                for (int i = 0; i < dataTable.Rows.Count; i++)
+                {
+                    DataRow row = dataTable.Rows[i];
+                    if (row["LogonName"].ToString().ToLower() == user.ToLower())
+                    {
+                        return 1;
                     }
                 }
                 return 0;
@@ -224,25 +264,25 @@ namespace SummitSportsApp
 
                 dataAdapter = new SQLiteDataAdapter();
                 dataTable = new DataTable();
-                command = new SQLiteCommand("Select QuestionPrompt From " + SCHEMA_NAME + "SecurityQuestions Where QuestionID = " + q1 + ";", connection);
+                command = new SQLiteCommand("Select QuestionPrompt, QuestionID From " + SCHEMA_NAME + "SecurityQuestions Where QuestionID = " + q1 + " or QuestionID = " + q2 + " or QuestionID = " + q3 + ";", connection);
                 dataAdapter.SelectCommand = command;
                 dataAdapter.Fill(dataTable);
-                question1.Text = dataTable.Rows[0][0].ToString();
 
-                dataAdapter = new SQLiteDataAdapter();
-                dataTable = new DataTable();
-                command = new SQLiteCommand("Select QuestionPrompt From " + SCHEMA_NAME + "SecurityQuestions Where QuestionID = " + q2 + ";", connection);
-                dataAdapter.SelectCommand = command;
-                dataAdapter.Fill(dataTable);
-                question2.Text = dataTable.Rows[0][0].ToString();
-
-                dataAdapter = new SQLiteDataAdapter();
-                dataTable = new DataTable();
-                command = new SQLiteCommand("Select QuestionPrompt From " + SCHEMA_NAME + "SecurityQuestions Where QuestionID = " + q3 + ";", connection);
-                dataAdapter.SelectCommand = command;
-                dataAdapter.Fill(dataTable);
-                question3.Text = dataTable.Rows[0][0].ToString();
-
+                foreach (DataRow prompt in dataTable.Rows)
+                {
+                    if (Convert.ToInt32(prompt["QuestionID"]) == q1)
+                    {
+                        question1.Text = prompt["QuestionPrompt"].ToString();
+                    }
+                    else if (Convert.ToInt32(prompt["QuestionID"]) == q2)
+                    {
+                        question2.Text = prompt["QuestionPrompt"].ToString();
+                    }
+                    else if (Convert.ToInt32(prompt["QuestionID"]) == q3)
+                    {
+                        question3.Text = prompt["QuestionPrompt"].ToString();
+                    }
+                }
             }
             catch (Exception ex)
             {
@@ -391,7 +431,7 @@ namespace SummitSportsApp
             catch (Exception ex)
             {
                 Debug.WriteLine(ex.Message);
-                MessageBox.Show(ex.Message);
+                // MessageBox.Show(ex.Message);
                 MessageBox.Show("Unable to add item to favorites.\nSorry, please try again later.", "Error Adding Favorites", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
@@ -411,7 +451,7 @@ namespace SummitSportsApp
             catch (Exception ex)
             {
                 Debug.WriteLine(ex.Message);
-                MessageBox.Show(ex.Message);
+                // MessageBox.Show(ex.Message);
                 MessageBox.Show("Unable to remove item from favorites.\nSorry, please try again later.", "Error Removing Favorites", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
@@ -510,7 +550,7 @@ namespace SummitSportsApp
                         }
                     }
                 }
-                reader.Close();
+                // reader.Close();
                 return false;
             }
             catch (Exception ex)

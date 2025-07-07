@@ -1,12 +1,15 @@
 ﻿using SummitSportsApp.Properties;
+using SummitSportsApp.Utils;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
+using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -139,11 +142,8 @@ namespace SummitSportsApp
                     }
                     if (row["ItemImage"] != DBNull.Value)
                     {
-                        using (MemoryStream ms = new MemoryStream((byte[])row["ItemImage"]))
-                        {
-                            Image image = Image.FromStream(ms);
-                            pbxItem.Image = image;
-                        }
+                        Thread renderer = new Thread(() => LoadImage(row));
+                        renderer.Start();
                     }
                     else
                     {
@@ -381,6 +381,20 @@ namespace SummitSportsApp
             (dgvCustomers.DataSource as DataTable).DefaultView.RowFilter = "";
             dgvCustomers.ClearSelection();
             btnCart.Enabled = false;
+        }
+
+        private void LoadImage(DataRow row)
+        {
+            using (MemoryStream ms = new MemoryStream((byte[])row["ItemImage"]))
+            {
+                Image image = Image.FromStream(ms);
+                pbxItem.Image = image;
+                if (dgvItems.SelectedRows.Count <= 0)
+                {
+                    pbxItem.Image = Resources.iconNormal;
+                }
+                Debug.WriteLine("Renderer thread finished.");
+            }
         }
     }
 }

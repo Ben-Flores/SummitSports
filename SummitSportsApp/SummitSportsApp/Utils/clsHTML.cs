@@ -9,9 +9,10 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using SummitSportsApp.DBObjects;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.Tab;
 
-namespace SummitSportsApp
+namespace SummitSportsApp.Utils
 {
     internal class clsHTML
     {
@@ -113,6 +114,7 @@ namespace SummitSportsApp
                     writer.WriteLine(html);
                 }
                 Process.Start(path + "\\" + filename + " - Receipt.html");
+                Debug.WriteLine("Printer thread complete");
             }
             catch (Exception ex)
             {
@@ -138,6 +140,7 @@ namespace SummitSportsApp
                     writer.WriteLine(html);
                 }
                 Process.Start(path + "\\" + filename + " - Report.html");
+                Debug.WriteLine("Printer thread finished.");
             }
             catch (Exception ex)
             {

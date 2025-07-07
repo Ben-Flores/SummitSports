@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using SummitSportsApp.Utils;
 
 namespace SummitSportsApp
 {
@@ -40,7 +41,7 @@ namespace SummitSportsApp
                 if (clsSQL.OpenConnection())
                 {
                     int personID = 0;
-                    int position = clsSQL.VerifyUser(tbxUsername.Text, tbxPassword.Text, true, lblError, ref personID);
+                    int position = clsSQL.VerifyUser(tbxUsername.Text, tbxPassword.Text, lblError, ref personID);
                     if (position != 0)
                     {
                         switch (position)
@@ -80,7 +81,7 @@ namespace SummitSportsApp
                 if (clsSQL.OpenConnection())
                 {
                     int x = 0;
-                    if (clsSQL.VerifyUser(tbxUsername.Text, "pass not verified", false, lblError, ref x) != 0)
+                    if (clsSQL.VerifyUser(tbxUsername.Text, lblError) != 0)
                     {
                         frmReset frmReset = new frmReset(this, tbxUsername.Text);
                         if (!frmReset.IsDisposed)
