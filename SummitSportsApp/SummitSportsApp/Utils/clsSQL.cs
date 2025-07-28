@@ -16,6 +16,9 @@ using SummitSportsApp.DBObjects;
 
 namespace SummitSportsApp.Utils
 {
+    /// <summary>
+    /// Handles database connection, queries, and database-related app operations.
+    /// </summary>
     internal class clsSQL
     {
         private static string installPath = Path.Combine(Application.StartupPath, "inew233x.db");
@@ -27,7 +30,6 @@ namespace SummitSportsApp.Utils
         private static SQLiteDataAdapter dataAdapter;
         private static DataTable dataTable;
         private static DataTable customersTable;
-        private const string SCHEMA_NAME = "";
         private static bool isDisposed = false;
 
         public static DataTable DataTable
@@ -40,7 +42,11 @@ namespace SummitSportsApp.Utils
             get { return customersTable; }
             set { customersTable = value; }
         }
-
+        /// <summary>
+        /// Opens a connection to the local database file using the defined connection string.
+        /// Creates database folder and database file if they do not already exist.
+        /// </summary>
+        /// <returns><c>true</c> if connection is successful, <c>false</c> if connection fails</returns>
         public static bool OpenConnection()
         {
             if (!Directory.Exists(targetFolder))
@@ -70,12 +76,13 @@ namespace SummitSportsApp.Utils
             catch (Exception ex)
             {
                 Debug.WriteLine(ex.Message);
-                // MessageBox.Show(ex.Message);
                 MessageBox.Show("Database connection unsuccessful\nSorry, please try again later.", "Error Opening Database Connection", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
         }
-
+        /// <summary>
+        /// Closes and disposes of all database connection related objects (SQLiteConnection, SQLiteCommand, SQLiteDataAdapter, results DataTable)
+        /// </summary>
         public static void CloseConnection()
         {
             try
@@ -102,14 +109,21 @@ namespace SummitSportsApp.Utils
         }
 
         #region logon
-
-        public static int VerifyUser(string user, string pass, Label lblError, ref int personID) // used for login
+        /// <summary>
+        /// Queries the database for all non-disabled and non-deleted user details, and compares the results to the user-inputted credentials to verify login.
+        /// </summary>
+        /// <param name="user">User-inputted username</param>
+        /// <param name="pass">User-inputted password</param>
+        /// <param name="lblError">Winforms Label used to show an error message to the user</param>
+        /// <param name="personID">Stores the verified user's identifying database PersonID</param>
+        /// <returns>The user's database PositionID if verification succeeds, <c>0</c> if verification is unsuccessful</returns>
+        public static int VerifyUser(string user, string pass, Label lblError, ref int personID)
         {
             try
             {
                 dataAdapter = new SQLiteDataAdapter();
                 dataTable = new DataTable();
-                command = new SQLiteCommand("Select LogonName, Password, PositionID, PersonID From " + SCHEMA_NAME + "Logon Where (AccountDisabled = 0 OR AccountDisabled Is Null) AND (AccountDeleted = 0 OR AccountDeleted Is Null)", connection);
+                command = new SQLiteCommand("Select LogonName, Password, PositionID, PersonID From Logon Where (AccountDisabled = 0 OR AccountDisabled Is Null) AND (AccountDeleted = 0 OR AccountDeleted Is Null)", connection);
                 dataAdapter.SelectCommand = command;
                 dataAdapter.Fill(dataTable);
 
@@ -126,7 +140,6 @@ namespace SummitSportsApp.Utils
                         else
                         {
                             lblError.Text = "Incorrect password.";
-                            //MessageBox.Show("Incorrect password.", "Login Unsuccessful", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
                             return 0;
                         }
                     }
@@ -141,14 +154,19 @@ namespace SummitSportsApp.Utils
                 return 0;
             }
         }
-
-        public static int VerifyUser(string user, Label lblError) // used for checking if username exists for password reset
+        /// <summary>
+        /// Queries the database for all non-disabled and non-deleted usernames, and compares the results to the user-inputted username to verify it is present in the database.
+        /// </summary>
+        /// <param name="user">User-inputted username</param>
+        /// <param name="lblError">Winforms Label used to show an error message to the user</param>
+        /// <returns><c>1</c> if username is found, <c>0</c> if it isn't</returns>
+        public static int VerifyUser(string user, Label lblError)
         {
             try
             {
                 dataAdapter = new SQLiteDataAdapter();
                 dataTable = new DataTable();
-                command = new SQLiteCommand("Select LogonName From " + SCHEMA_NAME + "Logon Where (AccountDisabled = 0 OR AccountDisabled Is Null) AND (AccountDeleted = 0 OR AccountDeleted Is Null)", connection);
+                command = new SQLiteCommand("Select LogonName From Logon Where (AccountDisabled = 0 OR AccountDisabled Is Null) AND (AccountDeleted = 0 OR AccountDeleted Is Null)", connection);
                 dataAdapter.SelectCommand = command;
                 dataAdapter.Fill(dataTable);
 
@@ -170,14 +188,18 @@ namespace SummitSportsApp.Utils
                 return 0;
             }
         }
-
-        public static int VerifyUser(string user) // used for validating new username
+        /// <summary>
+        /// Queries the database for all non-disabled and non-deleted usernames, and compares the results to the user-inputted username to verify it is not present in the database and thus unique.
+        /// </summary>
+        /// <param name="user">User-inputted username</param>
+        /// <returns><c>1</c> if username is found, <c>0</c> if it isn't</returns>
+        public static int VerifyUser(string user)
         {
             try
             {
                 dataAdapter = new SQLiteDataAdapter();
                 dataTable = new DataTable();
-                command = new SQLiteCommand("Select LogonName From " + SCHEMA_NAME + "Logon Where (AccountDisabled = 0 OR AccountDisabled Is Null) AND (AccountDeleted = 0 OR AccountDeleted Is Null)", connection);
+                command = new SQLiteCommand("Select LogonName From Logon Where (AccountDisabled = 0 OR AccountDisabled Is Null) AND (AccountDeleted = 0 OR AccountDeleted Is Null)", connection);
                 dataAdapter.SelectCommand = command;
                 dataAdapter.Fill(dataTable);
 
@@ -198,14 +220,23 @@ namespace SummitSportsApp.Utils
                 return 0;
             }
         }
-
+        /// <summary>
+        /// Queries the database for all security questions and their SetID. Sorts the security questions by SetID into ComboBoxes to display to the user and into lists for storing the QuestionID.
+        /// </summary>
+        /// <param name="question1">WinForms ComboBox for displaying the first set of security questions.</param>
+        /// <param name="question2">WinForms ComboBox for displaying the second set of security questions.</param>
+        /// <param name="question3">WinForms ComboBox for displaying the third set of security questions.</param>
+        /// <param name="set1">int List for storing the first set of security questions' QuestionID</param>
+        /// <param name="set2">int List for storing the second set of security questions' QuestionID</param>
+        /// <param name="set3">int List for storing the third set of security questions' QuestionID</param>
+        /// <param name="form">Register Form to be closed if an exception occurs</param>
         public static void PopulateQuestions(ComboBox question1, ComboBox question2, ComboBox question3, ref List<int>set1, ref List<int> set2, ref List<int> set3, frmRegister form)
         {
             try
             {
                 dataAdapter = new SQLiteDataAdapter();
                 dataTable = new DataTable();
-                command = new SQLiteCommand("Select * From " + SCHEMA_NAME + "SecurityQuestions", connection);
+                command = new SQLiteCommand("Select * From SecurityQuestions", connection);
                 dataAdapter.SelectCommand = command;
                 dataAdapter.Fill(dataTable);
 
@@ -239,7 +270,15 @@ namespace SummitSportsApp.Utils
                 form.Close();
             }
         }
-
+        /// <summary>
+        /// Queries the database for a specific user's security questions and answers. Displays security questions on Labels and adds answers to a string List.
+        /// </summary>
+        /// <param name="user">User-inputted username</param>
+        /// <param name="question1">WinForms Label for displaying the first security question</param>
+        /// <param name="question2">WinForms Label for displaying the second security question</param>
+        /// <param name="question3">WinForms Label for displaying the third security question</param>
+        /// <param name="answers">string List for storing the user's security question answers</param>
+        /// <param name="form">Password reset Form to be closed if an exception occurs</param>
         public static void FetchQuestions(string user, Label question1, Label question2, Label question3, ref List<string> answers, Form form)
         {
             try
@@ -248,7 +287,7 @@ namespace SummitSportsApp.Utils
 
                 dataAdapter = new SQLiteDataAdapter();
                 dataTable = new DataTable();
-                command = new SQLiteCommand("Select FirstChallengeQuestion, SecondChallengeQuestion, ThirdChallengeQuestion, FirstChallengeAnswer, SecondChallengeAnswer, ThirdChallengeAnswer From " + SCHEMA_NAME + "Logon Where LogonName = '" + user +  "' Collate NOCASE;", connection);
+                command = new SQLiteCommand("Select FirstChallengeQuestion, SecondChallengeQuestion, ThirdChallengeQuestion, FirstChallengeAnswer, SecondChallengeAnswer, ThirdChallengeAnswer From Logon Where LogonName = '" + user +  "' Collate NOCASE;", connection);
                 dataAdapter.SelectCommand = command;
                 dataAdapter.Fill(dataTable);
 
@@ -264,7 +303,7 @@ namespace SummitSportsApp.Utils
 
                 dataAdapter = new SQLiteDataAdapter();
                 dataTable = new DataTable();
-                command = new SQLiteCommand("Select QuestionPrompt, QuestionID From " + SCHEMA_NAME + "SecurityQuestions Where QuestionID = " + q1 + " or QuestionID = " + q2 + " or QuestionID = " + q3 + ";", connection);
+                command = new SQLiteCommand("Select QuestionPrompt, QuestionID From SecurityQuestions Where QuestionID = " + q1 + " or QuestionID = " + q2 + " or QuestionID = " + q3 + ";", connection);
                 dataAdapter.SelectCommand = command;
                 dataAdapter.Fill(dataTable);
 
@@ -291,7 +330,12 @@ namespace SummitSportsApp.Utils
                 form.Close();
             }
         }
-
+        /// <summary>
+        /// Creates the insert command for adding a new user to the database based on a NewUser object using a StringBuilder
+        /// </summary>
+        /// <param name="n">The NewUser object containing all the new user's information to be added to the database</param>
+        /// <param name="position">int indicating what position the user will be added as (1000 for manager, 1001 for employee, 1002 for customer)</param>
+        /// <param name="form">Register form to be closed if an exception occurs while inserting the new user</param>
         public static void CreateNewUser(NewUser n, int position, frmRegister form)
         {
             try
@@ -300,7 +344,7 @@ namespace SummitSportsApp.Utils
 
 
                 // Person Table Command
-                cmd.Append("Insert Into " + SCHEMA_NAME + "Person (NameFirst, NameLast, Address1, City, State, Zipcode");
+                cmd.Append("Insert Into Person (NameFirst, NameLast, Address1, City, State, Zipcode");
 
                 if (n.title != "")
                     cmd.Append(", Title");
@@ -341,7 +385,6 @@ namespace SummitSportsApp.Utils
                     cmd.Append(", '" + n.phone2 + "'");
 
                 cmd.Append(");");
-                // MessageBox.Show(cmd.ToString());
 
                 command = new SQLiteCommand(cmd.ToString(), connection);
                 command.ExecuteNonQuery();
@@ -349,11 +392,10 @@ namespace SummitSportsApp.Utils
 
                 command = new SQLiteCommand("Select last_insert_rowid()", connection);
                 int personID = Convert.ToInt32(command.ExecuteScalar());
-                // MessageBox.Show(personID.ToString()); 
 
                 cmd.Clear();
 
-                cmd.Append("Insert Into " + SCHEMA_NAME + "Logon (PersonID, LogonName, Password, FirstChallengeQuestion, FirstChallengeAnswer, SecondChallengeQuestion, SecondChallengeAnswer, ThirdChallengeQuestion, ThirdChallengeAnswer, PositionID) Values (" +
+                cmd.Append("Insert Into Logon (PersonID, LogonName, Password, FirstChallengeQuestion, FirstChallengeAnswer, SecondChallengeQuestion, SecondChallengeAnswer, ThirdChallengeQuestion, ThirdChallengeAnswer, PositionID) Values (" +
                     personID + ", '" + n.user + "', '" + n.pass + "', " + n.question1 + ", '" + n.answer1 + "', " + n.question2 + ", '" + n.answer2 + "', " + n.question3 + ", '" + n.answer3 + "', " + position +");");
 
                 command = new SQLiteCommand(cmd.ToString(), connection);
@@ -369,12 +411,17 @@ namespace SummitSportsApp.Utils
                 form.Close();
             }
         }
-
+        /// <summary>
+        /// Updates a specific user's password in the database.
+        /// </summary>
+        /// <param name="user">User to have password changed</param>
+        /// <param name="pass">New password to update into database</param>
+        /// <param name="form">Password reset Form to be closed if an exception occurs</param>
         public static void ResetPassword(string user, string pass, Form form)
         {
             try
             {
-                command = new SQLiteCommand("Update " + SCHEMA_NAME + "Logon Set Password = '" + pass + "' Where LogonName = '" + user + "';", connection);
+                command = new SQLiteCommand("Update Logon Set Password = '" + pass + "' Where LogonName = '" + user + "';", connection);
                 command.ExecuteNonQuery();
                 MessageBox.Show("Your password has been reset!", "Password Reset Successful", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 form.Close();
@@ -464,7 +511,7 @@ namespace SummitSportsApp.Utils
                 GetCategories(clb);
                 dataAdapter = new SQLiteDataAdapter();
                 dataTable = new DataTable();
-                command = new SQLiteCommand("Select InventoryID, ItemName, ItemDescription, i.CategoryID, CategoryName, RetailPrice, Quantity, ItemImage From " + SCHEMA_NAME + "Inventory as i Join " + SCHEMA_NAME + "Categories as c On i.CategoryID = c.CategoryID Where Discontinued = 0 OR Discontinued Is Null Order By i.CategoryID, ItemName;", connection);
+                command = new SQLiteCommand("Select InventoryID, ItemName, ItemDescription, i.CategoryID, CategoryName, RetailPrice, Quantity, ItemImage From Inventory as i Join Categories as c On i.CategoryID = c.CategoryID Where Discontinued = 0 OR Discontinued Is Null Order By i.CategoryID, ItemName;", connection);
                 dataAdapter.SelectCommand = command;
                 dataAdapter.Fill(dataTable);
 
@@ -490,7 +537,7 @@ namespace SummitSportsApp.Utils
             clb.Items.Clear();
             try
             {
-                command = new SQLiteCommand("Select CategoryID, CategoryName From " + SCHEMA_NAME + "Categories;", connection);
+                command = new SQLiteCommand("Select CategoryID, CategoryName From Categories;", connection);
                 SQLiteDataReader reader = command.ExecuteReader();
                 while (reader.Read())
                 {
@@ -514,7 +561,7 @@ namespace SummitSportsApp.Utils
         {
             try
             {
-                command = new SQLiteCommand("Select DiscountID, DiscountCode, DiscountLevel, InventoryID, DiscountType, DiscountPercentage, DiscountDollarAmount, ExpirationDate From " + SCHEMA_NAME + "Discounts Where DiscountCode = '" + codeBox.Text.ToUpper() + "';", connection);
+                command = new SQLiteCommand("Select DiscountID, DiscountCode, DiscountLevel, InventoryID, DiscountType, DiscountPercentage, DiscountDollarAmount, ExpirationDate From Discounts Where DiscountCode = '" + codeBox.Text.ToUpper() + "';", connection);
                 SQLiteDataReader reader = command.ExecuteReader();
                 if (!reader.HasRows)
                 {
@@ -565,7 +612,7 @@ namespace SummitSportsApp.Utils
         {
             try
             {
-                command = new SQLiteCommand("Select NameFirst, NameLast From " + SCHEMA_NAME + "Person as p Join " + SCHEMA_NAME + "Logon as l On p.PersonID = l.PersonID Where p.PersonID = " + personID + ";", connection);
+                command = new SQLiteCommand("Select NameFirst, NameLast From Person as p Join Logon as l On p.PersonID = l.PersonID Where p.PersonID = " + personID + ";", connection);
                 SQLiteDataReader reader = command.ExecuteReader();
                 while (reader.Read())
                 {
@@ -590,12 +637,12 @@ namespace SummitSportsApp.Utils
             {
                 for (int i = 0; i < frmCart.InventoryIDs.Count; i++)
                 {
-                    command = new SQLiteCommand("Update " + SCHEMA_NAME + "Inventory Set Quantity = Quantity - " + frmCart.Quantities[i] + " Where InventoryID = " + frmCart.InventoryIDs[i] + ";", connection);
+                    command = new SQLiteCommand("Update Inventory Set Quantity = Quantity - " + frmCart.Quantities[i] + " Where InventoryID = " + frmCart.InventoryIDs[i] + ";", connection);
                     command.ExecuteNonQuery();
                 }
                 for (int i = 0; i < frmPOSCart.InventoryIDs.Count; i++)
                 {
-                    command = new SQLiteCommand("Update " + SCHEMA_NAME + "Inventory Set Quantity = Quantity - " + frmPOSCart.Quantities[i] + " Where InventoryID = " + frmPOSCart.InventoryIDs[i] + ";", connection);
+                    command = new SQLiteCommand("Update Inventory Set Quantity = Quantity - " + frmPOSCart.Quantities[i] + " Where InventoryID = " + frmPOSCart.InventoryIDs[i] + ";", connection);
                     command.ExecuteNonQuery();
                 }
                 return true;
@@ -614,7 +661,7 @@ namespace SummitSportsApp.Utils
             {
                 StringBuilder cmd = new StringBuilder();
 
-                cmd.Append("Insert into " + SCHEMA_NAME + "Orders (PersonID, OrderDate, CC_Number, ExpDate, CCV");
+                cmd.Append("Insert into Orders (PersonID, OrderDate, CC_Number, ExpDate, CCV");
                 if (order.discount != null && order.discount.discountLevel == 0)
                     cmd.Append(", DiscountID");
                 if (order.managerID != 0)
@@ -639,7 +686,7 @@ namespace SummitSportsApp.Utils
                 cmd.Clear();
 
                 for (int i = 0; i < order.inventoryIDs.Count; i++) {
-                    cmd.Append("Insert into " + SCHEMA_NAME + "OrderDetails (OrderID, InventoryID, Quantity");
+                    cmd.Append("Insert into OrderDetails (OrderID, InventoryID, Quantity");
                     if (order.discount != null && order.discount.inventoryID == order.inventoryIDs[i])
                         cmd.Append(", DiscountID");
                     cmd.Append(") Values (" + OrderID + ", " + order.inventoryIDs[i] + ", " + order.quantities[i]);
@@ -671,7 +718,7 @@ namespace SummitSportsApp.Utils
             {
                 dataAdapter = new SQLiteDataAdapter();
                 customersTable = new DataTable();
-                command = new SQLiteCommand("Select PersonID, (Coalesce((Title || ' '), '') || NameFirst || ' ' || Coalesce((NameMiddle || ' '), '') || NameLast || Coalesce((' ' || Suffix), '')) as [FullName], Email, PhonePrimary, PhoneSecondary From " + SCHEMA_NAME + "Person Where PersonDeleted = 0 OR PersonDeleted Is Null Order By PersonID;", connection);
+                command = new SQLiteCommand("Select PersonID, (Coalesce((Title || ' '), '') || NameFirst || ' ' || Coalesce((NameMiddle || ' '), '') || NameLast || Coalesce((' ' || Suffix), '')) as [FullName], Email, PhonePrimary, PhoneSecondary From Person Where PersonDeleted = 0 OR PersonDeleted Is Null Order By PersonID;", connection);
                 dataAdapter.SelectCommand = command;
                 dataAdapter.Fill(customersTable);
 
@@ -697,7 +744,7 @@ namespace SummitSportsApp.Utils
             {
                 dataAdapter = new SQLiteDataAdapter();
                 customersTable = new DataTable();
-                command = new SQLiteCommand("Select PersonID, (Coalesce((Title || ' '), '') || NameFirst || ' ' || Coalesce((NameMiddle || ' '), '') || NameLast || Coalesce((' ' || Suffix), '')) as [FullName], Title, NameFirst, NameMiddle, NameLast, Suffix, Address1, Address2, Address3, City, Zipcode, State, Email, PhonePrimary, PhoneSecondary From " + SCHEMA_NAME + "Person Order By PersonID;", connection);
+                command = new SQLiteCommand("Select PersonID, (Coalesce((Title || ' '), '') || NameFirst || ' ' || Coalesce((NameMiddle || ' '), '') || NameLast || Coalesce((' ' || Suffix), '')) as [FullName], Title, NameFirst, NameMiddle, NameLast, Suffix, Address1, Address2, Address3, City, Zipcode, State, Email, PhonePrimary, PhoneSecondary From Person Order By PersonID;", connection);
                 dataAdapter.SelectCommand = command;
                 dataAdapter.Fill(customersTable);
 
@@ -724,7 +771,7 @@ namespace SummitSportsApp.Utils
                 GetCategories(clb);
                 dataAdapter = new SQLiteDataAdapter();
                 dataTable = new DataTable();
-                command = new SQLiteCommand("Select InventoryID, ItemName, ItemDescription, i.CategoryID, CategoryName, RetailPrice, Cost, Quantity, RestockThreshold, ItemImage, Discontinued From " + SCHEMA_NAME + "Inventory as i Join " + SCHEMA_NAME + "Categories as c On i.CategoryID = c.CategoryID Order By i.CategoryID, ItemName;", connection);
+                command = new SQLiteCommand("Select InventoryID, ItemName, ItemDescription, i.CategoryID, CategoryName, RetailPrice, Cost, Quantity, RestockThreshold, ItemImage, Discontinued From Inventory as i Join Categories as c On i.CategoryID = c.CategoryID Order By i.CategoryID, ItemName;", connection);
                 dataAdapter.SelectCommand = command;
                 dataAdapter.Fill(dataTable);
 
@@ -754,7 +801,7 @@ namespace SummitSportsApp.Utils
             {
                 dataAdapter = new SQLiteDataAdapter();
                 dataTable = new DataTable();
-                command = new SQLiteCommand("Select InventoryID, ItemName, i.CategoryID, CategoryName, RetailPrice, Cost, Quantity, RestockThreshold, Discontinued From " + SCHEMA_NAME + "Inventory as i Join " + SCHEMA_NAME + "Categories as c On i.CategoryID = c.CategoryID Order By c.CategoryID, InventoryID, ItemName;", connection);
+                command = new SQLiteCommand("Select InventoryID, ItemName, i.CategoryID, CategoryName, RetailPrice, Cost, Quantity, RestockThreshold, Discontinued From Inventory as i Join Categories as c On i.CategoryID = c.CategoryID Order By c.CategoryID, InventoryID, ItemName;", connection);
                 dataAdapter.SelectCommand = command;
                 dataAdapter.Fill(dataTable);
                 return true;
@@ -773,7 +820,7 @@ namespace SummitSportsApp.Utils
             {
                 dataAdapter = new SQLiteDataAdapter();
                 dataTable = new DataTable();
-                command = new SQLiteCommand("Select InventoryID, ItemName, i.CategoryID, CategoryName, RetailPrice, Cost, Quantity, RestockThreshold, Discontinued From " + SCHEMA_NAME + "Inventory as i Join " + SCHEMA_NAME + "Categories as c On i.CategoryID = c.CategoryID Where Discontinued = 0 OR Discontinued Is Null Order By c.CategoryID, InventoryID, ItemName;", connection);
+                command = new SQLiteCommand("Select InventoryID, ItemName, i.CategoryID, CategoryName, RetailPrice, Cost, Quantity, RestockThreshold, Discontinued From Inventory as i Join Categories as c On i.CategoryID = c.CategoryID Where Discontinued = 0 OR Discontinued Is Null Order By c.CategoryID, InventoryID, ItemName;", connection);
                 dataAdapter.SelectCommand = command;
                 dataAdapter.Fill(dataTable);
                 return true;
@@ -792,7 +839,7 @@ namespace SummitSportsApp.Utils
             {
                 dataAdapter = new SQLiteDataAdapter();
                 dataTable = new DataTable();
-                command = new SQLiteCommand("Select InventoryID, ItemName, i.CategoryID, CategoryName, RetailPrice, Cost, Quantity, RestockThreshold, Discontinued From " + SCHEMA_NAME + "Inventory as i Join " + SCHEMA_NAME + "Categories as c On i.CategoryID = c.CategoryID Where (Discontinued = 0 OR Discontinued Is Null) AND (Quantity <= RestockThreshold) Order By c.CategoryID, InventoryID, ItemName;", connection);
+                command = new SQLiteCommand("Select InventoryID, ItemName, i.CategoryID, CategoryName, RetailPrice, Cost, Quantity, RestockThreshold, Discontinued From Inventory as i Join Categories as c On i.CategoryID = c.CategoryID Where (Discontinued = 0 OR Discontinued Is Null) AND (Quantity <= RestockThreshold) Order By c.CategoryID, InventoryID, ItemName;", connection);
                 dataAdapter.SelectCommand = command;
                 dataAdapter.Fill(dataTable);
                 return true;
@@ -811,7 +858,7 @@ namespace SummitSportsApp.Utils
             {
                 dataAdapter = new SQLiteDataAdapter();
                 dataTable = new DataTable();
-                command = new SQLiteCommand("Select p.PersonID, LogonName, (Coalesce((Title || ' '), '') || NameFirst || ' ' || Coalesce((NameMiddle || ' '), '') || NameLast || Coalesce((' ' || Suffix), '')) as [FullName], Address1, Address2, Address3, City, Zipcode, State, Email, PhonePrimary, PhoneSecondary, AccountDisabled From " + SCHEMA_NAME + "Person as p Join " + SCHEMA_NAME + "Logon as l On p.PersonID = L.PersonID Where (PersonDeleted = 0 OR PersonDeleted Is Null) AND (PositionID = 1002) Order By p.PersonID;", connection);
+                command = new SQLiteCommand("Select p.PersonID, LogonName, (Coalesce((Title || ' '), '') || NameFirst || ' ' || Coalesce((NameMiddle || ' '), '') || NameLast || Coalesce((' ' || Suffix), '')) as [FullName], Address1, Address2, Address3, City, Zipcode, State, Email, PhonePrimary, PhoneSecondary, AccountDisabled From Person as p Join Logon as l On p.PersonID = L.PersonID Where (PersonDeleted = 0 OR PersonDeleted Is Null) AND (PositionID = 1002) Order By p.PersonID;", connection);
                 dataAdapter.SelectCommand = command;
                 dataAdapter.Fill(dataTable);
                 return true;
@@ -830,7 +877,7 @@ namespace SummitSportsApp.Utils
             {
                 dataAdapter = new SQLiteDataAdapter();
                 dataTable = new DataTable();
-                command = new SQLiteCommand("Select p.PersonID, LogonName, (Coalesce((Title || ' '), '') || NameFirst || ' ' || Coalesce((NameMiddle || ' '), '') || NameLast || Coalesce((' ' || Suffix), '')) as [FullName], Address1, Address2, Address3, City, Zipcode, State, Email, PhonePrimary, PhoneSecondary, AccountDisabled From " + SCHEMA_NAME + "Person as p Join " + SCHEMA_NAME + "Logon as l On p.PersonID = L.PersonID Where (PersonDeleted = 0 OR PersonDeleted Is Null) AND (PositionID != 1002) Order By p.PersonID;", connection);
+                command = new SQLiteCommand("Select p.PersonID, LogonName, (Coalesce((Title || ' '), '') || NameFirst || ' ' || Coalesce((NameMiddle || ' '), '') || NameLast || Coalesce((' ' || Suffix), '')) as [FullName], Address1, Address2, Address3, City, Zipcode, State, Email, PhonePrimary, PhoneSecondary, AccountDisabled From Person as p Join Logon as l On p.PersonID = L.PersonID Where (PersonDeleted = 0 OR PersonDeleted Is Null) AND (PositionID != 1002) Order By p.PersonID;", connection);
                 dataAdapter.SelectCommand = command;
                 dataAdapter.Fill(dataTable);
                 return true;
@@ -868,7 +915,7 @@ namespace SummitSportsApp.Utils
             {
                 dataAdapter = new SQLiteDataAdapter();
                 dataTable = new DataTable();
-                command = new SQLiteCommand("Select o.OrderID, OrderDate, o.PersonID, (p.NameFirst + ' ' + p.NameLast) as [Name], ItemName, d.Quantity, (d.Quantity * RetailPrice) as [Total] From " + SCHEMA_NAME + "Orders as o Join " + SCHEMA_NAME + "OrderDetails as d On o.OrderID = d.OrderID Join " + SCHEMA_NAME + "Inventory as i on d.InventoryID = i.InventoryID Join " + SCHEMA_NAME + "Person as p On o.PersonID = p.PersonID Where OrderDate Between '" + start + "' And '" + end + "' Order By OrderDate, o.OrderID;", connection);
+                command = new SQLiteCommand("Select o.OrderID, OrderDate, o.PersonID, (p.NameFirst + ' ' + p.NameLast) as [Name], ItemName, d.Quantity, (d.Quantity * RetailPrice) as [Total] From Orders as o Join OrderDetails as d On o.OrderID = d.OrderID Join Inventory as i on d.InventoryID = i.InventoryID Join Person as p On o.PersonID = p.PersonID Where OrderDate Between '" + start + "' And '" + end + "' Order By OrderDate, o.OrderID;", connection);
                 dataAdapter.SelectCommand = command;
                 dataAdapter.Fill(dataTable);
                 return true;
@@ -887,7 +934,7 @@ namespace SummitSportsApp.Utils
             {
                 dataAdapter = new SQLiteDataAdapter();
                 dataTable = new DataTable();
-                command = new SQLiteCommand("Select o.OrderID, OrderDate, o.PersonID, (p.NameFirst + ' ' + p.NameLast) as [Name], ItemName, d.Quantity, (d.Quantity * RetailPrice) as [Total] From " + SCHEMA_NAME + "Orders as o Join " + SCHEMA_NAME + "OrderDetails as d On o.OrderID = d.OrderID Join " + SCHEMA_NAME + "Inventory as i on d.InventoryID = i.InventoryID Join " + SCHEMA_NAME + "Person as p On o.PersonID = p.PersonID Where (p.PersonID = " + personID + ") AND (OrderDate Between '" + start + "' And '" + end + "') Order By OrderDate, o.OrderID;", connection);
+                command = new SQLiteCommand("Select o.OrderID, OrderDate, o.PersonID, (p.NameFirst + ' ' + p.NameLast) as [Name], ItemName, d.Quantity, (d.Quantity * RetailPrice) as [Total] From Orders as o Join OrderDetails as d On o.OrderID = d.OrderID Join Inventory as i on d.InventoryID = i.InventoryID Join Person as p On o.PersonID = p.PersonID Where (p.PersonID = " + personID + ") AND (OrderDate Between '" + start + "' And '" + end + "') Order By OrderDate, o.OrderID;", connection);
                 dataAdapter.SelectCommand = command;
                 dataAdapter.Fill(dataTable);
                 return true;
@@ -904,7 +951,7 @@ namespace SummitSportsApp.Utils
         {
             try
             {
-                command = new SQLiteCommand("Update " + SCHEMA_NAME + "Inventory Set ItemName = '" + name + "', ItemDescription = '" + description + "', RetailPrice = Cast(" + price + " as REAL), Cost = Cast(" + cost + " as REAL), Quantity = " + qty + ", RestockThreshold = " + thr + " Where InventoryID = " + id + ";", connection);
+                command = new SQLiteCommand("Update Inventory Set ItemName = '" + name + "', ItemDescription = '" + description + "', RetailPrice = Cast(" + price + " as REAL), Cost = Cast(" + cost + " as REAL), Quantity = " + qty + ", RestockThreshold = " + thr + " Where InventoryID = " + id + ";", connection);
                 command.ExecuteNonQuery();
                 return true;
             }
@@ -924,7 +971,7 @@ namespace SummitSportsApp.Utils
 
 
                 // Person Table Command
-                cmd.Append("Update " + SCHEMA_NAME + "Person Set NameFirst = '" + fname + "', NameLast = '" + lname + "', Address1 = '" + addy1 + "', City = '" + city + "', State = '" + state + "', Zipcode = '" + zip + "'");
+                cmd.Append("Update Person Set NameFirst = '" + fname + "', NameLast = '" + lname + "', Address1 = '" + addy1 + "', City = '" + city + "', State = '" + state + "', Zipcode = '" + zip + "'");
 
                 if (email != "")
                     cmd.Append(", Email = '" + email + "'");
@@ -986,7 +1033,7 @@ namespace SummitSportsApp.Utils
         {
             try
             {
-                command = new SQLiteCommand("Update " + SCHEMA_NAME + "Inventory Set Discontinued = 1 Where InventoryID = " + id + ";", connection);
+                command = new SQLiteCommand("Update Inventory Set Discontinued = 1 Where InventoryID = " + id + ";", connection);
                 command.ExecuteNonQuery();
                 return true;
             }
@@ -1002,7 +1049,7 @@ namespace SummitSportsApp.Utils
         {
             try
             {
-                command = new SQLiteCommand("Update " + SCHEMA_NAME + "Logon Set AccountDisabled = 1 Where PersonID = " + id + ";", connection);
+                command = new SQLiteCommand("Update Logon Set AccountDisabled = 1 Where PersonID = " + id + ";", connection);
                 command.ExecuteNonQuery();
                 return true;
             }
@@ -1018,9 +1065,9 @@ namespace SummitSportsApp.Utils
         {
             try
             {
-                command = new SQLiteCommand("Update " + SCHEMA_NAME + "Logon Set AccountDeleted = 1 Where PersonID = " + id + ";", connection);
+                command = new SQLiteCommand("Update Logon Set AccountDeleted = 1 Where PersonID = " + id + ";", connection);
                 command.ExecuteNonQuery();
-                command = new SQLiteCommand("Update " + SCHEMA_NAME + "Person Set PersonDeleted = 1 Where PersonID = " + id + ";", connection);
+                command = new SQLiteCommand("Update Person Set PersonDeleted = 1 Where PersonID = " + id + ";", connection);
                 command.ExecuteNonQuery();
                 return true;
             }
@@ -1036,7 +1083,7 @@ namespace SummitSportsApp.Utils
         {
             try
             {
-                command = new SQLiteCommand("Update " + SCHEMA_NAME + "Inventory Set ItemImage = (@Image) Where InventoryID = " + id + ";", connection);
+                command = new SQLiteCommand("Update Inventory Set ItemImage = (@Image) Where InventoryID = " + id + ";", connection);
                 SQLiteParameter cmdParams = command.Parameters.AddWithValue("@Image", image);
                 cmdParams.DbType = DbType.Binary;
                 command.ExecuteNonQuery();
@@ -1056,7 +1103,7 @@ namespace SummitSportsApp.Utils
             {
                 dataAdapter = new SQLiteDataAdapter();
                 dataTable = new DataTable();
-                command = new SQLiteCommand("Select * From " + SCHEMA_NAME + "Categories", connection);
+                command = new SQLiteCommand("Select * From Categories", connection);
                 dataAdapter.SelectCommand = command;
                 dataAdapter.Fill(dataTable);
 
@@ -1080,7 +1127,7 @@ namespace SummitSportsApp.Utils
         {
             try
             {
-                command = new SQLiteCommand("Insert Into " + SCHEMA_NAME + "Inventory (ItemName, ItemDescription, CategoryID, RetailPrice, Cost, Quantity, RestockThreshold) Values ('" + name + "', '" + description + "', " + category + ", " + price + ", " + cost + ", " + qty + ", " + thr + ");", connection);
+                command = new SQLiteCommand("Insert Into Inventory (ItemName, ItemDescription, CategoryID, RetailPrice, Cost, Quantity, RestockThreshold) Values ('" + name + "', '" + description + "', " + category + ", " + price + ", " + cost + ", " + qty + ", " + thr + ");", connection);
                 command.ExecuteNonQuery();
                 return true;
             }
