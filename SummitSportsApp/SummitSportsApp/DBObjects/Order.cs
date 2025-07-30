@@ -7,6 +7,9 @@ using System.Threading.Tasks;
 
 namespace SummitSportsApp.DBObjects
 {
+    /// <summary>
+    /// Class for creating Order objects representing completed orders to be added to the database. Contains a constructor for user-performed orders and a separate constructor for POS orders.
+    /// </summary>
     internal class Order
     {
         public int personID;

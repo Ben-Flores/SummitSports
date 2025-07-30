@@ -14,6 +14,9 @@ using static System.Windows.Forms.VisualStyles.VisualStyleElement.Tab;
 
 namespace SummitSportsApp.Utils
 {
+    /// <summary>
+    /// Handles HTML receipt and report generation and file management on user's computer.
+    /// </summary>
     internal class clsHTML
     {
         private static StringBuilder html = new StringBuilder();
