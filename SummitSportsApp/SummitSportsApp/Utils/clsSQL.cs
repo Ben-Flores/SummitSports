@@ -443,7 +443,11 @@ namespace SummitSportsApp.Utils
         {
             get { return categoriesList; }
         }
-
+        /// <summary>
+        /// Queries the database for all InventoryIDs associated with a specific personID and stores them in an int List.
+        /// </summary>
+        /// <param name="personID">The user ID to query favorites for</param>
+        /// <param name="favorites">int List for storing all associated InventoryIDs</param>
         public static void GetCustomerFavorites(int personID, ref List<int> favorites)
         {
             try
@@ -463,7 +467,12 @@ namespace SummitSportsApp.Utils
                 throw ex;
             }
         }
-
+        /// <summary>
+        /// Inserts a new favorited InventoryID and the associated PersonID (account) into the database.
+        /// </summary>
+        /// <param name="personID">The user ID to associate the new favorited InventoryID with</param>
+        /// <param name="favoriteID">The InventoryID of the favorited item to be added</param>
+        /// <returns></returns>
         public static bool AddFavorite (int personID, int favoriteID)
         {
             try
@@ -483,7 +492,12 @@ namespace SummitSportsApp.Utils
                 return false;
             }
         }
-
+        /// <summary>
+        /// Deletes a favorited InventoryID and the associated PersonID (account) from the database.
+        /// </summary>
+        /// <param name="personID">The user ID the InventoryID to be deleted is associated with</param>
+        /// <param name="inventoryID">The InventoryID of the favorited item to be deleted</param>
+        /// <returns></returns>
         public static bool RemoveFavorite (int personID, int inventoryID)
         {
             try
@@ -503,7 +517,12 @@ namespace SummitSportsApp.Utils
                 return false;
             }
         }
-
+        /// <summary>
+        /// Queries the database for all customer-related inventory information and displays inventory items in a DataGridView and inventory categories in a CheckedListBox
+        /// </summary>
+        /// <param name="dgv">WinForms DataGridView inventory items and details will be displayed on</param>
+        /// <param name="clb">WinForms CheckedListBox inventory categories will be displayed on</param>
+        /// <param name="form">Shop Form to be closed if an exception occurs</param>
         public static void GetCustomerInventory(DataGridView dgv, CheckedListBox clb, Form form)
         {
             try
@@ -530,7 +549,10 @@ namespace SummitSportsApp.Utils
                 form.Close();
             }
         }
-
+        /// <summary>
+        /// Queries the database for all inventory categories and displays them in a CheckedListBox for user sorting purposes
+        /// </summary>
+        /// <param name="clb">WinForms CheckedListBox inventory categories will be displayed on</param>
         public static void GetCategories(CheckedListBox clb)
         {
             categoriesList.Clear();
@@ -556,7 +578,12 @@ namespace SummitSportsApp.Utils
                 throw ex;
             }
         }
-
+        /// <summary>
+        /// Queries the database for a discount code matching user input in a TextBox and creates a corresponding Discount object if one is found
+        /// </summary>
+        /// <param name="codeBox">WinForms TextBox for user-inputted codes</param>
+        /// <param name="discount">Discount object to hold discount details if found</param>
+        /// <returns><c>true</c> if valid discount code is found, <c>false</c> if it is not found or expired</returns>
         public static bool FindDiscount(TextBox codeBox, ref Discount discount)
         {
             try
@@ -607,7 +634,11 @@ namespace SummitSportsApp.Utils
                 return false;
             }
         }
-
+        /// <summary>
+        /// Queries the database for a PersonID's various name columns and parses them into a string
+        /// </summary>
+        /// <param name="personID">The PersonID to retrieve a name for</param>
+        /// <returns>The PersonID's full name parsed as a string</returns>
         public static string FindName(int personID)
         {
             try
@@ -630,7 +661,10 @@ namespace SummitSportsApp.Utils
                 return "";
             }
         }
-
+        /// <summary>
+        /// Loops through all the InventoryIDs stored in the Shop or POS cart List and updates the database quantities for those items using the Quantities List
+        /// </summary>
+        /// <returns><c>true</c> if the quantities are successfully updated, <c>false</c> if they are not</returns>
         public static bool UpdateDatabaseQuantities()
         {
             try
@@ -654,7 +688,12 @@ namespace SummitSportsApp.Utils
                 return false;
             }
         }
-
+        /// <summary>
+        /// Uses an Order object to insert all details of a newly completed transaction into the database.
+        /// </summary>
+        /// <param name="order">Order object containing all details of the order</param>
+        /// <param name="orderID">int to hold the new OrderID and use it in receipt operations</param>
+        /// <returns><c>true</c> if order is successfully added to database, <c>false</c> if it is not</returns>
         public static bool InsertOrder(Order order, ref int orderID)
         {
             try
@@ -672,8 +711,6 @@ namespace SummitSportsApp.Utils
                 if (order.managerID != 0)
                     cmd.Append(", " + order.managerID);
                 cmd.Append(");");
-
-                //MessageBox.Show(cmd.ToString());
 
                 command = new SQLiteCommand(cmd.ToString(), connection);
                 command.ExecuteNonQuery();
@@ -711,7 +748,11 @@ namespace SummitSportsApp.Utils
         #endregion
 
         #region manager
-
+        /// <summary>
+        /// Queries the database for all customers and their details and displays them in a DataGridView to the user (used for POS functionality)
+        /// </summary>
+        /// <param name="dgv">WinForms DataGridView for displaying the customers and details to the user</param>
+        /// <param name="form">POS or Reports Form to be closed if an exception occurs</param>
         public static void GetCustomers(DataGridView dgv, Form form)
         {
             try
@@ -737,7 +778,11 @@ namespace SummitSportsApp.Utils
                 form.Close();
             }
         }
-
+        /// <summary>
+        /// Queries the database for all customers and all their details and displays them in a DataGridView to the user (used for editing users functionality)
+        /// </summary>
+        /// <param name="dgv">WinForms DataGridView for displaying the customers and details to the user</param>
+        /// <param name="form">Users Form to be closed if an exception occurs</param>
         public static void GetCustomersToEdit(DataGridView dgv, Form form)
         {
             try
@@ -763,7 +808,12 @@ namespace SummitSportsApp.Utils
                 form.Close();
             }
         }
-
+        /// <summary>
+        /// Queries the database for all manager-related inventory information and displays inventory items in a DataGridView and inventory categories in a CheckedListBox
+        /// </summary>
+        /// <param name="dgv">WinForms DataGridView inventory items and details will be displayed on</param>
+        /// <param name="clb">WinForms CheckedListBox inventory categories will be displayed on</param>
+        /// <param name="form">Shop Form to be closed if an exception occurs</param>
         public static void GetManagerInventory(DataGridView dgv, CheckedListBox clb, Form form)
         {
             try
@@ -794,7 +844,10 @@ namespace SummitSportsApp.Utils
                 form.Close();
             }
         }
-
+        /// <summary>
+        /// Queries the database for all manager-related inventory information and stores it in a DataTable for future report printing
+        /// </summary>
+        /// <returns><c>true</c> if query successfully returns inventory info, <c>false</c> if query fails</returns>
         public static bool GetInventory()
         {
             try
@@ -813,7 +866,10 @@ namespace SummitSportsApp.Utils
                 return false;
             }
         }
-
+        /// <summary>
+        /// Queries the database for all manager-related AVAILABLE inventory information and stores it in a DataTable for future report printing
+        /// </summary>
+        /// <returns><c>true</c> if query successfully returns inventory info, <c>false</c> if query fails</returns>
         public static bool GetAvailableInventory()
         {
             try
@@ -832,7 +888,10 @@ namespace SummitSportsApp.Utils
                 return false;
             }
         }
-
+        /// <summary>
+        /// Queries the database for all manager-related RESTOCK inventory information and stores it in a DataTable for future report printing
+        /// </summary>
+        /// <returns><c>true</c> if query successfully returns inventory info, <c>false</c> if query fails</returns>
         public static bool GetRestockInventory()
         {
             try
@@ -851,7 +910,10 @@ namespace SummitSportsApp.Utils
                 return false;
             }
         }
-
+        /// <summary>
+        /// Queries the database for customers' account information and stores it in a DataTable for future report printing
+        /// </summary>
+        /// <returns><c>true</c> if query successfully returns customers' info, <c>false</c> if query fails</returns>
         public static bool GetCustomersRep()
         {
             try
@@ -870,7 +932,10 @@ namespace SummitSportsApp.Utils
                 return false;
             }
         }
-
+        /// <summary>
+        /// Queries the database for employees' account information and stores it in a DataTable for future report printing
+        /// </summary>
+        /// <returns><c>true</c> if query successfully returns employees' info, <c>false</c> if query fails</returns>
         public static bool GetEmployeesRep()
         {
             try
@@ -889,7 +954,10 @@ namespace SummitSportsApp.Utils
                 return false;
             }
         }
-
+        /// <summary>
+        /// Queries the database for favorited items' information and stores it in a DataTable for future report printing
+        /// </summary>
+        /// <returns><c>true</c> if query successfully returns favorited items' info, <c>false</c> if query fails</returns>
         public static bool GetFavoritesRep()
         {
             try
@@ -908,7 +976,12 @@ namespace SummitSportsApp.Utils
                 return false;
             }
         }
-
+        /// <summary>
+        /// Queries the database for sales information and details within the specified date range and stores it in a DataTable for future report printing
+        /// </summary>
+        /// <param name="start">Start Date as a string</param>
+        /// <param name="end">End Date as a string</param>
+        /// <returns><c>true</c> if query successfully returns sales info, <c>false</c> if query fails</returns>
         public static bool GetSales(string start, string end)
         {
             try
@@ -927,7 +1000,13 @@ namespace SummitSportsApp.Utils
                 return false;
             }
         }
-
+        /// <summary>
+        /// Queries the database for sales information and details within the specified date range for the specified customer and stores it in a DataTable for future report printing
+        /// </summary>
+        /// <param name="start">Start Date as a string</param>
+        /// <param name="end">End Date as a string</param>
+        /// <param name="personID">Customer's personID</param>
+        /// <returns><c>true</c> if query successfully returns sales info, <c>false</c> if query fails</returns>
         public static bool GetSales(string start, string end, int personID)
         {
             try
@@ -946,7 +1025,17 @@ namespace SummitSportsApp.Utils
                 return false;
             }
         }
-
+        /// <summary>
+        /// Updates a specific inventory item's details in the database based on user inputted values
+        /// </summary>
+        /// <param name="id">Item to be edited's InventoryID</param>
+        /// <param name="name">Item's new name</param>
+        /// <param name="description">Item's updated description</param>
+        /// <param name="price">Item's new price</param>
+        /// <param name="cost">Item's new wholesale cost</param>
+        /// <param name="qty">Item's updated quantity</param>
+        /// <param name="thr">Item's updated restock threshold</param>
+        /// <returns><c>true</c> if item details are successfully updated, <c>false</c> if if they are not</returns>
         public static bool UpdateInventoryRow(int id, string name, string description, decimal price, decimal cost, int qty, int thr)
         {
             try
@@ -962,7 +1051,25 @@ namespace SummitSportsApp.Utils
                 return false;
             }
         }
-
+        /// <summary>
+        /// Updates a specific user's details and information in the database based on user inputted values
+        /// </summary>
+        /// <param name="personID">User to be edited's PersonID</param>
+        /// <param name="fname">User's new first name</param>
+        /// <param name="lname">User's new last name</param>
+        /// <param name="addy1">User's updated first address line</param>
+        /// <param name="city">User's updated city</param>
+        /// <param name="state">User's updated state</param>
+        /// <param name="zip">User's updated zip code</param>
+        /// <param name="email">User's updated email</param>
+        /// <param name="phone1">User's updated primary phone number</param>
+        /// <param name="phone2">User's updated secondary phone number</param>
+        /// <param name="title">User's new name title</param>
+        /// <param name="mname">User's new middle name</param>
+        /// <param name="suffix">User's new name suffix</param>
+        /// <param name="addy2">User's updated second address line</param>
+        /// <param name="addy3">User's updated third address line</param>
+        /// <returns><c>true</c> if user's details and info are successfully updated, <c>false</c> if if they are not</returns>
         public static bool UpdateCustomerRow(int personID, string fname, string lname, string addy1, string city, string state, string zip, string email, string phone1, string phone2, string title, string mname, string suffix, string addy2, string addy3)
         {
             try
@@ -1028,7 +1135,11 @@ namespace SummitSportsApp.Utils
                 return false;
             }
         }
-
+        /// <summary>
+        /// Discontinues the specified inventory item by updating its row in the database setting the Discontinued column to 1
+        /// </summary>
+        /// <param name="id">Item to be discontinued's InventoryID</param>
+        /// <returns><c>true</c> if item is successfully discontinued, <c>false</c> if if it is not</returns>
         public static bool DiscontinueInventoryRow(int id)
         {
             try
@@ -1044,7 +1155,11 @@ namespace SummitSportsApp.Utils
                 return false;
             }
         }
-
+        /// <summary>
+        /// Disables the specified user's access to the application by updating its row in the database setting the Disabled column to 1
+        /// </summary>
+        /// <param name="id">User to be disabled's PersonID</param>
+        /// <returns><c>true</c> if user is successfully disabled, <c>false</c> if if they are not</returns>
         public static bool DisableUser(int id)
         {
             try
@@ -1060,7 +1175,11 @@ namespace SummitSportsApp.Utils
                 return false;
             }
         }
-
+        /// <summary>
+        /// Deletes the specified user by updating its row in the database setting the AccountDeleted column to 1
+        /// </summary>
+        /// <param name="id">User to be deleted's PersonID</param>
+        /// <returns><c>true</c> if user is successfully deleted, <c>false</c> if if they are not</returns>
         public static bool DeleteUser(int id)
         {
             try
@@ -1078,7 +1197,12 @@ namespace SummitSportsApp.Utils
                 return false;
             }
         }
-
+        /// <summary>
+        /// Updates the specified inventory item's image in the database
+        /// </summary>
+        /// <param name="id">Inventory item's InventoryID</param>
+        /// <param name="image">Item's new image as a byre array</param>
+        /// <returns></returns>
         public static bool UpdateImage(int id, byte[] image)
         {
             try
@@ -1096,7 +1220,12 @@ namespace SummitSportsApp.Utils
                 return false;
             }
         }
-
+        /// <summary>
+        /// Queries the database for all inventory categories and their CategoryIDs and populates the names into a ComboBox for user display and the IDs into an int List
+        /// </summary>
+        /// <param name="cbx">WinForms ComboBox where category names will be displayed</param>
+        /// <param name="ids">int List where CategoryIDs will be populated into</param>
+        /// <param name="form">New Inventory Form to be closed if an exception occurs</param>
         public static void PopulateCategories(ComboBox cbx, ref List<int> ids, frmNewInventory form)
         {
             try
@@ -1122,7 +1251,17 @@ namespace SummitSportsApp.Utils
                 form.Close();
             }
         }
-
+        /// <summary>
+        /// Inserts a new inventory item row into the database using user-inputted values
+        /// </summary>
+        /// <param name="name">New item's name</param>
+        /// <param name="description">New item's description</param>
+        /// <param name="price">New item's price</param>
+        /// <param name="cost">New item's cost</param>
+        /// <param name="qty">New item's initial quantity</param>
+        /// <param name="thr">New item's restock threshold</param>
+        /// <param name="category">New item's stock category</param>
+        /// <returns><c>true</c> if item details are successfully inserted, <c>false</c> if if they are not</returns>
         public static bool AddInventoryRow(string name, string description, decimal price, decimal cost, int qty, int thr, int category)
         {
             try
