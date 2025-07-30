@@ -21,7 +21,12 @@ namespace SummitSportsApp.Utils
     {
         private static StringBuilder html = new StringBuilder();
         private static StringBuilder css = new StringBuilder();
-
+        /// <summary>
+        /// Generates a receipt for an Order object and the specified OrderID as a string of HTML and returns it
+        /// </summary>
+        /// <param name="order">The Order object to generate a receipt for</param>
+        /// <param name="orderID">The Order object's OrderID in the database to be included in the receipt</param>
+        /// <returns>The generated receipt as a string of HTML</returns>
         public static StringBuilder GenerateReceipt(Order order, int orderID)
         {
             string customerName = "";
@@ -99,7 +104,10 @@ namespace SummitSportsApp.Utils
             html.AppendLine("</body></html>");
             return html;
         }
-
+        /// <summary>
+        /// Creates the Summit Sports AppData folder on the user's computer if it does not exist, writes the provided HTML string to an HTML receipt file named for the DateTime of its creation, and opens the file in the user's default browser
+        /// </summary>
+        /// <param name="html">The string of HTML to be saved as an HTML file on the user's computer</param>
         public static void PrintReceipt(StringBuilder html)
         {
             try
@@ -125,7 +133,10 @@ namespace SummitSportsApp.Utils
                 MessageBox.Show("You do not have write permissions for this feature.", "Error with System Permissions", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-
+        /// <summary>
+        /// Creates the Summit Sports AppData folder on the user's computer if it does not exist, writes the provided HTML string to an HTML report file named for the DateTime of its creation, and opens the file in the user's default browser
+        /// </summary>
+        /// <param name="html">The string of HTML to be saved as an HTML file on the user's computer</param>
         public static void PrintReport(StringBuilder html)
         {
             try
@@ -153,7 +164,11 @@ namespace SummitSportsApp.Utils
         }
 
         #region reports
-
+        /// <summary>
+        /// Generates a report of the inventory details present in the clsSQL DataTable as a string of HTML
+        /// </summary>
+        /// <param name="title">The title to display on the generated report</param>
+        /// <returns>The generated report as a string of HTML</returns>
         public static StringBuilder GenerateInventoryReport(string title)
         {
             css.AppendLine("<style>");
@@ -211,7 +226,11 @@ namespace SummitSportsApp.Utils
             html.AppendLine("</body></html>");
             return html;
         }
-
+        /// <summary>
+        /// Generates a report of the favorited inventory items details present in the clsSQL DataTable as a string of HTML
+        /// </summary>
+        /// <param name="title">The title to display on the generated report</param>
+        /// <returns>The generated report as a string of HTML</returns>
         public static StringBuilder GenerateFavoritesReport(string title)
         {
             css.AppendLine("<style>");
@@ -272,7 +291,11 @@ namespace SummitSportsApp.Utils
             html.AppendLine("</body></html>");
             return html;
         }
-
+        /// <summary>
+        /// Generates a report of the user details present in the clsSQL DataTable as a string of HTML
+        /// </summary>
+        /// <param name="title">The title to display on the generated report</param>
+        /// <returns>The generated report as a string of HTML</returns>
         public static StringBuilder GenerateUserReport(string title)
         {
             css.AppendLine("<style>");
@@ -345,7 +368,13 @@ namespace SummitSportsApp.Utils
             html.AppendLine("</body></html>");
             return html;
         }
-
+        /// <summary>
+        /// Generates a report of the sales details present in the clsSQL DataTable as a string of HTML
+        /// </summary>
+        /// <param name="title">The title to display on the generated report</param>
+        /// <param name="start">The sales range starting DateTime to display on the generated report</param>
+        /// <param name="end">The sales range ending DateTime to display on the generated report</param>
+        /// <returns>The generated report as a string of HTML</returns>
         public static StringBuilder GenerateSalesReport(string title, string start, string end)
         {
             css.AppendLine("<style>");
@@ -413,7 +442,9 @@ namespace SummitSportsApp.Utils
 
         #endregion
 
-
+        /// <summary>
+        /// Clears the HTML and CSS StringBuilder objects manipulated in the generation of receipts and reports
+        /// </summary>
         public static void ClearReport()
         {
             html = new StringBuilder();
