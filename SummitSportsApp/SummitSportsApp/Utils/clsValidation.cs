@@ -13,6 +13,9 @@ using System.Xml.Linq;
 
 namespace SummitSportsApp.Utils
 {
+    /// <summary>
+    /// Handles field validation for operations like login, account registration, user or inventory information updates, and payment
+    /// </summary>
     internal class clsValidation
     {
         static Label errorLabel;

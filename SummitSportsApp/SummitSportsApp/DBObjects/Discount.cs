@@ -6,6 +6,9 @@ using System.Threading.Tasks;
 
 namespace SummitSportsApp.DBObjects
 {
+    /// <summary>
+    /// Class for creating Discount objects representing discounts retrieved from the database. Includes a ToString() method for textual visualization of a retrieved discount's fields.
+    /// </summary>
     internal class Discount
     {
         public int discountID;

@@ -6,6 +6,9 @@ using System.Threading.Tasks;
 
 namespace SummitSportsApp.DBObjects
 {
+    /// <summary>
+    /// Class for creating NewUser objects representing new users to be added to the database. Includes a ToString() method for textual visualization of the new user's fields.
+    /// </summary>
     internal class NewUser
     {
         // personal info
